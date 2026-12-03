@@ -166,6 +166,58 @@ def test_finished_retrieves_are_not_reported(monkeypatch):
     assert adapter.get_finished_with_lazy_offload() == ({"s"}, None)
 
 
+def test_async_retrieve_skips_layer_wait_and_reports_completion(monkeypatch):
+    adapter = _adapter()
+    sync_future = _Future()
+    async_future = _Future()
+    futures_by_id = {"sync-req": sync_future, "async-req": async_future}
+
+    def fake_submit(self, request_id, op, event, cache_salt="", request_configs=None):
+        self.retrieve_futures[request_id] = (futures_by_id[request_id], [10])
+
+    monkeypatch.setattr(LMCacheMPWorkerAdapter, "submit_retrieve_request", fake_submit)
+
+    adapter.submit_async_retrieve_request("async-req", None, None)
+    assert not async_future.drained
+
+    adapter.submit_retrieve_request("sync-req", None, None)
+    assert sync_future.drained
+
+    adapter.wait_for_layer_load("model.layers.0.attn")
+    assert sync_future.waited == [0, 1]
+    assert async_future.waited == []
+
+    monkeypatch.setattr(
+        LMCacheMPWorkerAdapter,
+        "get_finished",
+        lambda self, ids: ({"store-req"}, {"sync-req", "async-req"}),
+    )
+    assert adapter.get_finished(set()) == ({"store-req"}, {"async-req"})
+    assert adapter.get_finished(set()) == ({"store-req"}, None)
+
+
+def test_batched_submit_async_retrieve_requests(monkeypatch):
+    adapter = _adapter()
+    recorded: list[tuple[str, object, object, str, object]] = []
+
+    def fake_async_submit(
+        request_id, op, event, cache_salt="", request_configs=None
+    ):
+        recorded.append((request_id, op, event, cache_salt, request_configs))
+
+    adapter.submit_async_retrieve_request = fake_async_submit
+    adapter.batched_submit_async_retrieve_requests(
+        ["r1", "r2"], ["op1", "op2"], "ev", cache_salts=["s1", "s2"]
+    )
+    assert recorded == [
+        ("r1", "op1", "ev", "s1", None),
+        ("r2", "op2", "ev", "s2", None),
+    ]
+
+    with pytest.raises(ValueError, match="same length"):
+        adapter.batched_submit_async_retrieve_requests(["r1"], ["op1", "op2"], "ev")
+
+
 def test_debug_logs_the_kv_cache_layout(monkeypatch):
     monkeypatch.setattr(debug, "ENABLED", True)
     logs = []

@@ -107,6 +107,7 @@ class LMCacheLayerwiseMPWorkerAdapter(LMCacheMPWorkerAdapter):
 
     def __init__(self, server_url: str, *args: Any, **kwargs: Any) -> None:
         self._frames_host = server_host(server_url)
+        self._async_retrieve_req_ids: set[str] = set()
         super().__init__(server_url, *args, **kwargs)
 
     # Set once vLLM calls wait_for_layer_load() for a known layer. Until then
@@ -119,6 +120,28 @@ class LMCacheLayerwiseMPWorkerAdapter(LMCacheMPWorkerAdapter):
     # batch covers whole depths of one object group only; with separate
     # object groups a depth spans several, each signalled on its own.
     _depth_wait_idx: dict[int, list[int]] | None = None
+
+    def _async_req_ids(self) -> set[str]:
+        req_ids = self.__dict__.get("_async_retrieve_req_ids")
+        if req_ids is None:
+            req_ids = set()
+            self._async_retrieve_req_ids = req_ids
+        return req_ids
+
+    def _filter_async_finished_retrieves(
+        self, finished_retrieves: set[str] | None
+    ) -> set[str] | None:
+        if not finished_retrieves:
+            return None
+        async_req_ids = self._async_req_ids()
+        async_finished: set[str] = set()
+        for request_id in finished_retrieves:
+            if request_id in async_req_ids:
+                async_req_ids.discard(request_id)
+                async_finished.add(request_id)
+        if not async_finished:
+            return None
+        return async_finished
 
     def _create_transfer_context(self, kv_caches: dict) -> TransferContext:
         """Build a layer-wise transfer context.
@@ -149,21 +172,22 @@ class LMCacheLayerwiseMPWorkerAdapter(LMCacheMPWorkerAdapter):
     def get_finished(
         self, finished_req_ids_from_engine: set[str]
     ) -> tuple[set[str] | None, set[str] | None]:
-        """Report finished stores only.
-
-        Loads are synchronous, so vLLM never parks a request waiting for
-        them, and reporting one would trip the scheduler. Failed retrieves
-        are still recorded for :meth:`get_block_ids_with_load_errors`.
-        """
-        finished_stores, _ = super().get_finished(finished_req_ids_from_engine)
-        return finished_stores, None
+        """Report finished stores and completed asynchronous retrieves."""
+        finished_stores, finished_retrieves = super().get_finished(
+            finished_req_ids_from_engine
+        )
+        return finished_stores, self._filter_async_finished_retrieves(
+            finished_retrieves
+        )
 
     def get_finished_with_lazy_offload(
         self,
     ) -> tuple[set[str] | None, set[str] | None]:
         """As :meth:`get_finished`, for lazy offload."""
-        finished_stores, _ = super().get_finished_with_lazy_offload()
-        return finished_stores, None
+        finished_stores, finished_retrieves = super().get_finished_with_lazy_offload()
+        return finished_stores, self._filter_async_finished_retrieves(
+            finished_retrieves
+        )
 
     def submit_retrieve_request(
         self,
@@ -173,12 +197,9 @@ class LMCacheLayerwiseMPWorkerAdapter(LMCacheMPWorkerAdapter):
         cache_salt: str = "",
         request_configs: dict[str, Any] | None = None,
     ) -> None:
-        """Submit a retrieve; wait for it in full until vLLM is seen calling
-        :meth:`wait_for_layer_load`.
-
-        Ordering against attention comes only from those calls, so a model
-        that never makes them would otherwise read KV still in flight.
-        """
+        """Submit a synchronous retrieve; wait for it in full until vLLM is
+        seen calling :meth:`wait_for_layer_load`."""
+        self._async_req_ids().discard(request_id)
         super().submit_retrieve_request(
             request_id, op, event, cache_salt, request_configs
         )
@@ -196,9 +217,63 @@ class LMCacheLayerwiseMPWorkerAdapter(LMCacheMPWorkerAdapter):
             )
         entry[0].wait()
 
+    def submit_async_retrieve_request(
+        self,
+        request_id: str,
+        op: LoadStoreOp,
+        event: _IpcEvent | None,
+        cache_salt: str = "",
+        request_configs: dict[str, Any] | None = None,
+    ) -> None:
+        """Submit an asynchronous retrieve polled to full completion in
+        :meth:`get_finished`."""
+        self._async_req_ids().add(request_id)
+        super().submit_retrieve_request(
+            request_id, op, event, cache_salt, request_configs
+        )
+
+    def batched_submit_async_retrieve_requests(
+        self,
+        request_ids: list[str],
+        ops: list[LoadStoreOp],
+        event: _IpcEvent | None,
+        cache_salts: list[str] | None = None,
+        request_configs_list: list[dict[str, Any] | None] | None = None,
+    ) -> None:
+        resolved_salts: list[str]
+        if cache_salts is None:
+            resolved_salts = [""] * len(request_ids)
+        else:
+            resolved_salts = cache_salts
+
+        resolved_configs: list[dict[str, Any] | None]
+        if request_configs_list is None:
+            resolved_configs = [None] * len(request_ids)
+        else:
+            resolved_configs = request_configs_list
+
+        if not (
+            len(request_ids)
+            == len(ops)
+            == len(resolved_salts)
+            == len(resolved_configs)
+        ):
+            raise ValueError(
+                "request_ids, ops, cache_salts, and request_configs_list "
+                "must have the same length"
+            )
+        for index in range(len(request_ids)):
+            self.submit_async_retrieve_request(
+                request_ids[index],
+                ops[index],
+                event,
+                cache_salt=resolved_salts[index],
+                request_configs=resolved_configs[index],
+            )
+
     def wait_for_layer_load(self, layer_name: str) -> None:
         """Make the current stream wait for ``layer_name``'s KV in every
-        pending retrieve.
+        pending synchronous retrieve.
 
         A retrieve that times out is retired and its blocks are reported for
         recomputation.
@@ -222,7 +297,10 @@ class LMCacheLayerwiseMPWorkerAdapter(LMCacheMPWorkerAdapter):
             self._gate_verified = True
             logger.info("Layer-wise loads overlap with compute from %r on.", layer_name)
 
+        async_req_ids = self._async_req_ids()
         for request_id in list(self.retrieve_futures):
+            if request_id in async_req_ids:
+                continue
             entry = self.retrieve_futures.get(request_id)
             if entry is None:
                 continue
