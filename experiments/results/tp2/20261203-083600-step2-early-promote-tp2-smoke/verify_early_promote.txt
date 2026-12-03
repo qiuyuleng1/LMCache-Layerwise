@@ -1,0 +1,7 @@
+Connector init lines: ['\x1b[32;20m[2026-12-03 08:40:05,666] LMCache INFO:\x1b[0m LMCacheLayerwiseMPConnector initialized with async_load_config=0-3:0,4-6:8,7-:16 (source=lmcache.layerwise.async_load_layers_dynamic_map) \x1b[3m(lmcache_mp_connector.py:140:lmcache_layerwise.integration.vllm.lmcache_mp_connector)\x1b[0m']
+inflight=1: ok=8/8 mean_ttft=88.44ms p50_ttft=88.44ms
+inflight=8: ok=16/16 mean_ttft=458.70ms p50_ttft=377.87ms
+inflight=1: early_promotes=0 layers={} wait_64=16 wait_0=0 other=0 stream_waits=0 avg_blocked=16.0
+inflight=8: early_promotes=30 layers={16: 28, 8: 2} wait_64=26 wait_0=26 other=0 stream_waits=0 avg_blocked=13.1
+Server Intel DSA H2D lines: 82
+[PASS] Verified TP=2 Step-2 sync (inflight=1) + early-promote (inflight=8) + live abort!
