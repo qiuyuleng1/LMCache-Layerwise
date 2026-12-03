@@ -1,0 +1,6 @@
+Connector init lines: ['\x1b[32;20m[2026-12-03 08:04:17,995] LMCache INFO:\x1b[0m LMCacheLayerwiseMPConnector initialized with async_load_threshold=3 \x1b[3m(lmcache_mp_connector.py:127:lmcache_layerwise.integration.vllm.lmcache_mp_connector)\x1b[0m']
+inflight=1: ok=8/8 mean_ttft=88.33ms p50_ttft=88.28ms
+inflight=8: ok=16/16 mean_ttft=515.89ms p50_ttft=443.12ms
+layerwise-wait call counts by inflight: {1: {'sync_64': 16, 'async_0': 0, 'other': 0, 'stream_waits': 0}, 8: {'sync_64': 18, 'async_0': 30, 'other': 0, 'stream_waits': 0}}
+Server Intel DSA H2D lines: 70
+[PASS] Verified TP=2 Step-1 sync (inflight=1) + async (inflight=8) switch!

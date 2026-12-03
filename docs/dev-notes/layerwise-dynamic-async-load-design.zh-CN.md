@@ -26,7 +26,7 @@
    - `KVConnectorModelRunnerMixin._get_kv_connector_output` 读取 `start_after_forward = not scheduler_output.has_sync_kv_loads`；为 `True` 时先执行 `yield`（跑完整个模型 `forward()`），退出上下文时才调用 `start_load_kv()`【源代码：`vllm/v1/worker/kv_connector_model_runner_mixin.py`】。
    - **关键影响**：`bind_connector_metadata(metadata)` 始终在 `forward()` **之前**调用；如果某个逻辑需要在 `forward()` 之前生效（例如：版本二把“已早启且本 step 被调度进入 prefill 的请求”激活进 `wait_for_layer_load()` 的等待集合，或者希望新提交的异步 Intel DSA 搬运在本 step `forward()` 期间立即并发启动），就必须在 `bind_connector_metadata()` 中处理或在 `build_connector_meta()` 中将 `scheduler_output.has_sync_kv_loads = True`（`KVShrink` 第 487 行即采用设 `scheduler_output.has_sync_kv_loads = True`）【源代码】。
 3. **`vLLM` 在异步请求放行瞬间立即调用 `cache_blocks()`（影响 APC 前缀缓存）**：
-   - `Scheduler._update_waiting_for_remote_kv` 第 3416 行在 `finished_recving` 放行请求时，若启用 `--enable-prefix-caching`，会立刻把该请求的 KV 显存块注册进 `vLLM` 本地前缀缓存【源代码】。版本一在全部 64 层到齐后才放行，天然安全；版本二在第 `N` 层早启放行时，第 `N..63` 层尚未写完，若开启 `--enable-prefix-caching` 必须做额外防护（见第 3.4 节）。
+   - `Scheduler._update_waiting_for_remote_kv` 第 3416 行在 `finished_recving` 放行请求时，若启用 `--enable-prefix-caching`，会立刻把该请求的 KV 显存块注册进 `vLLM` 本地前缀缓存【源代码】。版本一在全部 64 层到齐后才放行，天然安全；版本二在第 `N` 层早启放行时，第 `N..63` 层尚未写完，若开启 `--enable-prefix-caching` 必须做额外防护（见下文第 3.3 节护栏 2）。
 4. **`vLLM` 序列化 `KVConnectorMetadata` 支持自定义子类**：
    - `vLLM` `serial_utils.py` 对非内置类型回退至 `pickle` / `cloudpickle`【源代码】，因此在插件中定义 `LMCacheLayerwiseMPConnectorMetadata(LMCacheMPConnectorMetadata)` 子类携带额外字段（同步/异步标志、早启层数 `async_load_layers`、`scheduled_req_ids`）无需改动 `LMCache` 主干。
 5. **并发数统计可直接复用 `LMCacheMPConnector.request_trackers`**：
@@ -124,28 +124,27 @@ stateDiagram-v2
     DeferredFinish --> Reaped: 必须等 future.query()==True 后才报 finished_sending (防止显存块被提前复用覆盖)
 ```
 
-### 3.2 关键架构分析：版本二在 `LMCache-Layerwise` 里**不需要**像 `KVShrink` 那样在服务端写 P0/P1/P2 优先级队列【源代码；源代码推断】
+### 3.2 为什么单条逐请求 FIFO 不够、必须规划服务端 C++ 四级优先级队列（对照 `KVShrink` C++ 源码修正）【源代码；源代码推断】
 
-这是决定开发量不会失控的最核心判断，先把道理讲透：
-- **`KVShrink` 为什么必须写 P0 / P1 / P2 三级优先级队列**【源代码：`kvshrink_connector.py` 第 52–54、677–706 行】：`KVShrink` 服务端把每个请求拆成 64 个零散的按层任务塞进共享 `TaskQueue`；如果不做优先级，后面新请求的 P1（前 16 层）可能插队抢在已早启请求的剩余 48 层之前执行，导致已进入 `forward()` 的请求被后来的请求反卡死，所以必须把已进入 `forward()` 的请求剩余层从 P2 提权到 P0。
-- **为什么 `LMCache-Layerwise` 不改服务端也能安全跑通版本二**【源代码：`layerwise_transfer.py`、`affinity_pool.py`】：
-  - `LMCache server` 的 `AffinityThreadPool` 按每张 GPU 单线程严格先进先出（FIFO）执行完整的 `retrieve_layerwise` RPC——当请求 1 的第 0–15 层搬完并经 ZMQ `Frame` 通知 Worker 早启时，**`AffinityThreadPool` 线程已经在无缝继续搬请求 1 的第 16–63 层，排在队列后面的请求 2–48 在请求 1 的第 63 层搬完之前绝对不可能插队**！
-  - 因此在 `LMCache-Layerwise` 服务端上：**不写 P0/P1/P2 优先级队列也不会发生插队、不会发生死锁，且第 16–63 层天然享受最高执行权**【源代码推断】。
-- **不写服务端优先级队列的唯一行为差异（如实告知）**：
-  - 在 `KVShrink` 里，P1（前 16 层）可以跨多个排队请求先预热多个请求的前 16 层，让 `vLLM` 把 2–4 个请求合批进同一次 prefill 再通过 P0 按层交错搬剩余层；而在 `LMCache server` 单 RPC FIFO 下，同一张 GPU 同一时刻最多只有 1 个请求处于“已早启、正在搬 16–63 层”状态，请求 2 在请求 1 搬完 63 层后才开始搬第 0 层。对 `inflight=48` 而言，这反而天然避免凑出大护航批次，且每个早启请求依然吃满 `48/64` 层的算搬重叠【源代码推断】。
-  - 若未来真想在服务端再补齐 P0/P1/P2，属于独立二期大改造（需把 `retrieve_layerwise` 拆分成跨请求可抢占的层任务调度器 + 新增 Worker→Server 提权 RPC + 改造 `finish_read_by_owner` 读锁生命周期，额外至少 **+450–600 行**，不建议一期引入）。
+逐行核查 `intel-accel-for-llm-1119` 后端 C++ 源码（`iaxl/csrc/include/task_queue.h`、`iaxl/csrc/torch_ext/context.h`、`zip.cpp`、`xfer.cpp`、`iaxl/kvflow/flow.py`、`iaxl/kvstore/kvstore.py`）与 `LMCache-pr5806-1030` 服务端源码（`affinity_pool.py`、`lmcache_driven_transfer.py`、`config.py`）后，确认**单条逐请求 FIFO 仅适合作为过渡验证，无法彻底达到 `KVShrink` 的高并发调度水平**，存在 3 项硬伤：
 
-### 3.3 版本二相比版本一多出来的 5 项核心技术难点与开发模块
+1. **硬伤 1（无法多请求 `P1` 预热合批 + `P0` 层间交错）**：在单条逐请求 FIFO 下，`req1` 搬完前 16 层后服务端继续搬完 `req1` 全部 64 层才开始搬 `req2` 的第 0 层，`req2` 必须等 `req1` 全部 64 层结束；无法像 `KVShrink` 那样通过 `P1` 连续预热多个请求的前 `N` 层供 `vLLM` 合批 prefill，再通过 `P0 + sort_priority_level(P0)` 做 `reqA_L16, reqB_L16, reqA_L17, reqB_L17` 精确层间交错【源代码；源代码推断】。
+2. **硬伤 2（高并发回落切回同步请求时会被队列中未跑完的异步请求堵死）**：没有 `P0` 抢占队列时，若队列前面排着 5 个异步请求，新来的同步请求会卡住整个 `vLLM` `forward()` 死等前面 5 个异步请求跑完（仅靠客户端“只要有在途异步请求就不切回同步”只是保守绕过）【源代码推断】。
+3. **硬伤 3（`STORE` D2H 与 `RETRIEVE` H2D 共用单条 `AffinityThreadPool` FIFO）**：`lmcache_driven_transfer.py` 的 `store`（第 576 行）和 `retrieve`（第 892 行）共用同一条 `AffinityThreadPool` 队列；冷热混合流量下，写缓存 `STORE` 会直接堵在正在 `forward()` 等层的同步/早启 `RETRIEVE` 前面，而 `KVShrink` 把 D2H 放在独立线程且压缩放在最低优先级 `P3`【源代码；源代码推断】。
 
-加上 Layer 维度后，新增的开发量主要来自以下 5 块必须写严实的机制：
+因此，将版本二的工程实现拆为 **第 2 步（版本二-A：客户端按层早启）** 与 **第 3 步（版本二-B：服务端 C++ 四级优先级 `DsaTaskQueue`）**，最终完整对齐 `KVShrink` 的四级调度顺序（见第 4 节）。
+
+### 3.3 第 2 步（客户端按 Layer 维度早启）的 5 项核心模块
+
+加上 Layer 维度后，客户端新增的开发量主要来自以下 5 块必须写严实的机制：
 
 1. **二维动态映射规则解析与校验模块（新增 `async_load_config.py`）**：
    - 解析并校验形如 `0-3:0,4-6:8,7-:16` 的连续区间映射（必须从 0 起始、无空洞、末尾开放区间、层数合法范围 `0` / `[1, num_layers)` / `-1`），以及支持固定层数模式与纯开关模式（参考 `KVShrink` 的 `async_load_config.py`）。
 2. **`LayerwiseRetrieveFuture` 非阻塞前 `N` 层就绪探测 + `EventPool.query()`**：
    - **Intel DSA 路径**：服务端搬完每批层并完成 BAR1 刷写后发 ZMQ `Frame`（`leader == protocol.DSA_READY_LEADER == -2`），Worker 后台帧线程写入 `self._call.leaders[layer] = -2`；非阻塞探测只需检查目标前 `N` 个深度对应的全部注册 `wait_idx` 是否均已出现在 `self._call.leaders` 中。
-   - **CUDA fallback 路径（非 DSA 机器或未来大块回退）**：`leader >= 0` 仅表示服务端已入队 CUDA 拷贝，必须给 `EventPool` 新增 `query(index)` 调用 `cudaEventQuery` 确认该层批次已在 GPU 上执行完，否则早启会提前唤醒 `vLLM` 导致仍需 GPU stream wait。
+   - **CUDA 路径兼容（关闭 `dsa_enable=false` 或主动设置 `dsa_h2d_crossover_kb > 0` 回退 CUDA 时）**：`leader >= 0` 仅表示服务端已入队 CUDA 拷贝，需给 `EventPool` 新增 `query(index)` 调用 `cudaEventQuery` 确认该层批次已在 GPU 上执行完，否则早启会提前唤醒 `vLLM` 导致仍需 GPU stream wait。
    - **ZMQ PUB 丢帧兜底**：ZMQ PUB 帧通道是 best-effort 可能丢帧；当 `self._raw.query()` 已变为 `True`（完整 RPC 已返回）时，`is_layers_ready()` 必须直接通过 `_resolve()` 判定就绪（或失败），保证哪怕丢了前 16 层的 ZMQ 帧也绝不会永久挂死在 `WAITING_FOR_REMOTE_KVS`。
-   - **调试日志补全**：当前 `LayerwiseRetrieveFuture._log_stats()` 只在 `wait()` 中触发；版本二早启请求不会在 `get_finished()` 调 `wait()`，需要在全层收尾时补打 `layerwise-wait` 统计，保证可观测性不丢。
+   - **调试日志补全**：当前 `LayerwiseRetrieveFuture._log_stats()` 只在 `wait()` 中触发；早启请求不会在 `get_finished()` 调 `wait()`，需要在全层收尾时补打 `layerwise-wait` 统计，保证可观测性不丢。
 3. **Worker 侧 5 桶生命周期状态机（替代版本一的 2 桶）**：
    - 必须严格维护 5 个互不重叠的桶：
      1. `_sync_retrieve_futures`（`layers == 0`，同 step 同步等层）；
@@ -154,67 +153,92 @@ stateDiagram-v2
      4. `_active_promoted_futures`（已被本 step `scheduled_req_ids` 选中，在 `forward()` 之前经 `bind_connector_metadata()` 激活，由 `wait_for_layer_load()` 逐层等剩余 `N..63` 层）；
      5. `_draining_promoted_futures`（已完成 `forward()` 或超时退出，等待底层整次 `layerwise.retrieve` RPC 彻底返回以回收 `retrieve_events` 并解除显存块保护）。
 4. **客户端提前中止 / 结束时的“显存块延迟释放保护”（防写脏复用块——版本二最关键的正确性红线）**：
-   - 场景：请求 A 在第 16 层早启后，客户端断开连接或请求被中止，但 `lmcache server` 还在用 Intel DSA 往请求 A 的显存块里写第 16–63 层！
-   - 若 `vLLM` 此时立刻回收请求 A 的 GPU 显存块并分给新请求 B，就会发生 **跨请求显存写踩踏（silent corruption）**！
+   - 场景：请求 A 在第 16 层早启后，客户端断开连接或请求被中止，但 `lmcache server` 还在用 Intel DSA 往请求 A 的显存块里写第 16–63 层；若 `vLLM` 此时立刻回收请求 A 的显存块分给新请求 B，会发生跨请求显存写踩踏。
    - 必须像 `KVShrink`（`kvshrink_connector.py` 第 450–454、872–889 行）一样做双重保护：
      - 调度器侧 `request_finished()` 对仍有未完成后台搬运的请求强制返回 `(True, ...)`（即使 `kv_role="kv_consumer"` 也延迟释放显存块）；
-     - Worker 侧 `get_finished(finished_req_ids_from_engine)` 必须检查所有待释放的 `req_id`：只要该 `req_id` 还存在于上述 4 个异步桶中的任意一个且 `future.query()` 尚未为 `True`，就**暂缓将该 `req_id` 放进 `finished_sending`**，直到 `future.query()` 返回 `True`（全部 64 层写完、服务端不再碰这块显存）才允许 `vLLM` 回收显存块！
+     - Worker 侧 `get_finished(finished_req_ids_from_engine)` 必须检查所有待释放的 `req_id`：只要该 `req_id` 还存在于上述 4 个异步桶中的任意一个且 `future.query()` 尚未为 `True`，就**暂缓将该 `req_id` 放进 `finished_sending`**，直到全部 64 层写完才允许 `vLLM` 回收显存块。
 5. **3 项安全降级护栏（保证不引入隐蔽 Bug）**：
-   - **护栏 1（`_gate_verified` 门控未确认前禁用早启）**：在首次观测到 `vLLM` 调用 `wait_for_layer_load()` 之前，强制把 `1 <= layers < num_layers` 降级为 `-1`（等全层），防止类似 Qwen3.8-27B GDN 层未调 `wait_for_layer_load()` 的模型读脏显存。
-   - **护栏 2（`--enable-prefix-caching` APC 安全处理）**：因 `vLLM 0.33.0` `Scheduler._update_waiting_for_remote_kv` 在早启放行时会立即调用 `cache_blocks()` 把未写完后 48 层的块暴露给其他同前缀请求，开启 `--enable-prefix-caching` 时需默认降级为 `-1`（等全层）或让 `wait_for_layer_load()` 同步守卫所有尚未排空的早启请求，避免同前缀并发脏读。
-   - **护栏 3（多 KV 组 HMA 模型失败恢复约束）**：`vLLM 0.33.0` 的 `_handle_failed_recving` 仅处理 `WAITING_FOR_REMOTE_KVS` 状态的请求，不处理已早启进入 `RUNNING` 态后的中途失败；因此当 `self._report_request_errors == True`（多 KV cache group 模型）时，自动降级为 `-1`（等全层）。
-
-### 3.4 版本二涉及的文件与开发量估算（明确标出相对版本一的增量）
-
-| 文件路径（均在 `LMCache-Layerwise-dsa-work/` 下） | 版本一代码量 | 版本二总代码量 | **加上 Layer 维度引入的净增量** | 新增内容说明 |
-| --- | --- | --- | --- | --- |
-| `lmcache_layerwise/integration/vllm/async_load_config.py`（新文件） | 0 行 | 约 **130–160 行** | **+130–160 行（+1 文件）** | 动态并发→层数映射表解析、合法性校验、配置/环境变量读取 |
-| `lmcache_layerwise/v1/platform/base/event_pool.py` | 0 行 | 约 **8–12 行** | **+8–12 行（+1 文件）** | 新增 `EventPool.query(index)` 支持 CUDA 路径非阻塞查层事件 |
-| `lmcache_layerwise/v1/multiprocess/transfer_context/worker_transfer.py` | 0 行 | 约 **50–70 行** | **+50–70 行（+1 文件）** | `LayerwiseRetrieveFuture.is_layers_ready(indices)`、丢帧回退 `_raw.query()`、早启统计日志补打 |
-| `lmcache_layerwise/integration/vllm/lmcache_mp_connector.py` | 约 65–85 行 | 约 **160–210 行** | **+95–125 行** | 传递 `retrieve_async_load_layers` 与 `scheduled_req_ids`；覆写 `bind_connector_metadata()` 激活本 step 早启请求；`has_sync_kv_loads` 置位；`request_finished` 延迟释放保护；APC / HMA 护栏 |
-| `lmcache_layerwise/integration/vllm/vllm_multi_process_adapter.py` | 约 55–75 行 | 约 **200–260 行** | **+145–185 行** | 5 桶异步早启状态机；前 `N` 层非阻塞早启晋升；`wait_for_layer_load` 覆盖同步+已激活早启请求；客户端中止/结束时延迟 `finished_sending` 防显存踩踏；全桶不健康排空与超时回收 |
-| `lmcache_layerwise/v1/multiprocess/modules/layerwise_transfer.py`（服务端） | 0 行 | **0 行**（不含可选 P0/P1/P2） | **0 行**（若日后强加服务端 P0/P1/P2 则另增 **+450–600 行**） | 利用 `AffinityThreadPool` 单 GPU 线程 FIFO，已早启请求剩余层不被插队 |
-| 单元测试（规则解析 + `is_layers_ready` + 5 桶状态机 + 中止延迟释放 + 护栏） | 约 120–150 行 | 约 **300–400 行** | **+180–250 行** | 重点覆盖早启竞争、丢帧兜底、客户端取消防显存踩踏、APC/HMA 降级 |
+   - **护栏 1（`_gate_verified` 门控未确认前禁用早启）**：首次观测到 `vLLM` 调用 `wait_for_layer_load()` 之前，强制把 `1 <= layers < num_layers` 降级为 `-1`（等全层）。
+   - **护栏 2（`--enable-prefix-caching` APC 安全处理）**：因 `vLLM 0.33.0` `Scheduler._update_waiting_for_remote_kv` 在早启放行时会立即调用 `cache_blocks()` 把未写完后 48 层的块暴露给其他同前缀请求，开启 APC 时默认降级为 `-1`（等全层）。
+   - **护栏 3（多 KV 组 HMA 模型失败恢复约束）**：`vLLM 0.33.0` 的 `_handle_failed_recving` 仅处理 `WAITING_FOR_REMOTE_KVS` 状态的请求，当 `self._report_request_errors == True`（多 KV cache group 模型）时自动降级为 `-1`（等全层）。
 
 ---
 
-## 4. 版本一 vs 版本二：全景对比与选型建议
+## 4. 第 3 步（版本二-B）：服务端 C++ 四级优先级 `DsaTaskQueue` 与非阻塞 RPC 解耦设计（0 修改 `LMCache` 主干）
 
-| 对比维度 | 版本一（仅按并发数切换同步 / 异步） | 版本二（并发数 + Layer 层维度动态早启，0 服务端改动） |
-| --- | --- | --- |
-| 生产代码开发量 | **约 120–160 行（改 2 个文件）** | **约 550–710 行（改 4 个文件 + 新建 1 个文件）** |
-| 相对版本一的净增开发量 | 基线 | **净增约 +430–550 行生产代码（+3 个文件）+ 约 +180–250 行单测** |
-| 单元测试开发量 | 约 120–150 行 | 约 300–400 行 |
-| 服务端与 C++ 改动 | 0 行 | 0 行（仅可选远期 P0/P1/P2 需另加 450–600 行） |
-| 工程复杂度与并发边界风险 | **极低**（无提前放行、无显存块释放竞争、无 APC 脏读风险） | **中等**（必须写严 5 桶状态机、中止延迟释放、丢帧兜底、APC/HMA 护栏） |
-| `inflight=1` 预期 TTFT | 与现网一致（`b4 ~179 ms` / `b1 ~173 ms`，领先 `perchunk-kernel` `-17% ~ -20%`） | 与版本一相同（规则 `0-3:0` 走同步逐层） |
-| `inflight=8 / 16` 预期 TTFT | 超过阈值后每请求丢失约 `45–50 ms` 算搬重叠，可能略慢于 `kvshrink-nozip-dsa`（`469 / 886 ms`） | **保留 `48/64` 层算搬重叠，单请求比版本一快约 `40–50 ms`**，有望在 `inflight=8 / 16` 全面超过 `lmcache-perchunk-kernel` 并逼近或超过 `kvshrink-nozip-dsa`【实测推断】 |
-| `inflight=32 / 48` 预期 TTFT | 彻底消除 24–29 请求同步护航阻塞，预计 `inflight=48` 平均 TTFT 从 `2,824 ms` 大幅降至约 `2,200–2,350 ms`（但受限于 I/O Die 1 `8 KiB` 带宽，第 1 波突发 `wave1` 仍约 `3.4 s`，整体能否超过 `perchunk-kernel` `1,995 ms` 还需配合顺序 3 的 `8K→16K+` 块合并）【实测推断】 | 在版本一消除护航的基础上再叠加每请求 `~40–50 ms` 算搬重叠，稳态 `later48` 预计优于版本一并接近 `kvshrink-nozip-dsa`（`1,062 ms`），配合顺序 3 块合并后最有希望在全并发档位全面领先 `lmcache-perchunk-kernel`【实测推断】 |
-| 演进兼容性 | **版本一是版本二的严格子集**（等价于规则表只配 `0` 和 `-1`） | 完全向下兼容版本一（规则表填 `0-3:0,4-:-1` 即退化为版本一，天然支持单变量消融对比 `N=16` vs `N=-1`！） |
+完整保留并复刻 `KVShrink` 经过验证的四级优先级调度顺序：**`P0` 层间交错 > `P1` 逐请求 FIFO > `P2` 待提权 > `P3` 写缓存**【源代码；用户决策】。
 
-表 4-1 逐列说明：`对比维度` = 工程量、复杂度与各并发档位预期性能的评估项；后两列 = 版本一与版本二的具体量化对比【源代码；实测；实测推断】。
+### 4.1 服务端四级优先级队列结构（C++ `csrc/dsa_xproc_ops.cpp`）
 
-### 推荐落地路径（两步平滑演进，0 返工）
+为每张 GPU（每条已绑定的专属 Intel DSA WQ）配 **1 条 C++ `DsaTaskQueue` 执行线程**（复用 `KVShrink` `iaxl/csrc/include/task_queue.h` 相同的数据结构设计：`std::array<std::deque<Item>, 4>` + `bundle_id` + `sort_key`），基本调度单元为 **1 个“请求 × 层批次（`batch_idx`）”任务**（64 层模型、`batch_layers=4` 时 1 个请求拆成 `batch_idx = 0..15` 共 16 个 C++ 任务）【源代码推断】：
 
-因为 **版本一就是版本二当规则设为 `0-3:0,4-:-1` 时的特例**，存在两种同样干净的执行策略供你拍板：
-- **策略 1（先做版本一快速验证 → 再平滑升级到版本二）**：先花约半天落地版本一（2 个文件约 140 行），立刻跑 TP=8 5 档并发拿到“消除护航阻塞”的干净实测基线；确认 `vLLM 0.33.0` 异步路径 100% 稳定后再叠加版本二（按层早启），并且可以直接拿版本一（`-1` 等全层）和版本二（`N=8/16` 早启）做严格单变量对比，量化“按层早启”到底带来多少毫秒收益。
-- **策略 2（一步到位实现版本二，同时支持 `-1` 与 `N>0` 配置）**：直接落地完整版本二（约 550–710 行生产代码），通过配置 `0-3:0,4-:-1` 与 `0-3:0,4-6:8,7-:16` 在同一套代码里一次性跑出版本一与版本二的对照消融。
+| 优先级队列 | 放入的任务类型 | 队列内排序规则 | 对应 `KVShrink` 行为 |
+| --- | --- | --- | --- |
+| **`P0`（最高优）** | ① 同步请求（`priority_mode="sync"`）的全部层批次 `B0..B15`；② 已早启且本轮被调度进 `forward()` 的异步请求经 `layerwise.promote_bundles` 从 `P2` 提权上来的剩余层批次（如 `B4..B15`） | **按 `sort_key = batch_idx` 稳定排序（精确层间交错！）**：同一轮 `forward()` 的多个请求自动排成 `(reqA_B4, reqB_B4), (reqA_B5, reqB_B5), ..., (reqA_B15, reqB_B15)` | 完整复刻 `KVShrink` 的 `P0 + set_bundles_priority + sort_priority_level(P0)` |
+| **`P1`（次高优）** | 新到异步请求（`priority_mode="async"`）的**前 `N` 层**对应批次（例如 `N=16, batch_layers=4` 时为 `B0..B3`；`N=-1` 时为 `B0..B15`） | **严格逐请求 FIFO（不做层间交错）**：`[req1_B0..B3, req2_B0..B3, req3_B0..B3, ...]`，确保 `req1` 在最短时间（约 `18 ms`）率先放行，再依次预热 `req2`、`req3` | 完整复刻 `KVShrink` 的 `P1` 逐请求预热队列 |
+| **`P2`（中低优）** | 新到异步请求的**剩余后 `64-N` 层**对应批次（如 `B4..B15`，携带与 `P1` 相同的 `bundle_id` 与 `sort_key = batch_idx`） | 仅在 `P0` 与 `P1` 全空时后台推进；一旦客户端发来 `layerwise.promote_bundles(bundle_ids)` 立即整体迁入 `P0` 并按 `batch_idx` 交错排序 | 完整复刻 `KVShrink` 的 `P2` 待提权队列 |
+| **`P3`（最低优）** | `STORE`（D2H 写缓存）任务 | 仅在 `P0 / P1 / P2` 全空时执行，与 H2D 共享同一条专属 Intel DSA WQ 线程（零 WQ 锁冲突），绝不阻塞任何读路径 | 完整复刻 `KVShrink` 写缓存不挡读缓存的目标 |
+
+表 4-1 逐列说明：`优先级队列` = C++ `DsaTaskQueue` 的 4 个优先级别；`放入的任务类型` = 投递到对应级别的拷贝任务；`队列内排序规则` = 对应级别内部的任务出队顺序；`对应 KVShrink 行为` = 与 `intel-accel-for-llm-1119` 源码的对应关系【源代码；源代码推断】。
+
+### 4.2 核查 `LMCache-pr5806-1030` 源码后确认的 3 条服务端工程红线（避坑指南）【源代码】
+
+逐行核查 `lmcache_driven_transfer.py`（第 768–850、1059–1119 行）、`mq.py`（第 520–680 行）与 `config.py`（第 45–49 行）发现 3 个若不避开就会引发严重 Bug 的服务端约束：
+
+1. **红线 1（绝不能继续走 `super().retrieve()` 并提前返回）**：
+   - `LMCacheDrivenTransferModule.retrieve()` 在 `transfer_object_group()` 返回后，其 `finally` 块会立刻在 `cache_context.cupy_stream` 上排入 `finish_read_by_owner(read_completion)`（释放 L1 读锁）并立刻 `record_event` 返回 `RetrieveResponse`【源代码：`lmcache_driven_transfer.py` 第 1094–1118 行】。
+   - 因此第 3 步开启服务端 `DsaTaskQueue` 后，**`LayerwiseTransferModule.retrieve_layerwise()` 必须接管 DSA 路径的 L1 读取与锁生命周期（不调用 `super().retrieve()`）**：在 `AffinityThreadPool` 线程内用 `< 1 ms` 完成 `prepare_read_completion` 与 `unsafe_read` 拿到 L1 主机指针，将 `read_completion` 与元数据绑定到该 `call_id` 的完成回调，把 16 批任务投进 C++ `DsaTaskQueue` 后立即释放 `AffinityThreadPool` 线程返回 `RetrieveResponse(accepted=True)`；**只有当 C++ `DsaTaskQueue` 执行完该 `call_id` 最后 1 批（第 15 批）并刷完 BAR1 后，才调用 `storage_manager.finish_read_by_owner(read_completion)` 释放 L1 读锁并发送 `DSA_DONE_LEADER` 完成帧**【源代码；源代码推断】。
+2. **红线 2（`STORE` D2H 绝不能阻塞 `normal_thread_pool`，因为 `max_cpu_workers` 默认为 `1`！）**：
+   - `config.py` 第 49 行确认 `MPServerConfig.max_cpu_workers` 默认等于 `1`（处理全部 `LOOKUP` 与 `END_SESSION` RPC）【源代码】。
+   - 若把 `STORE` 放到 `normal_thread_pool` 阻塞等待 `P3` D2H，会立刻饿死整个集群的 `LOOKUP`！
+   - 正确做法：`LayerwiseTransferModule` 覆写 `store()`（或在 `LayerwiseTransferContext.submit_store()` 走 `layerwise.store`），在 `AffinityThreadPool` 上用 `< 1 ms` 完成 `reserve_write` 并把 D2H 任务（连同 `producer_event`、`l1_owners` 与 `store_call_id`）投进 C++ `DsaTaskQueue` 的 `P3` 后**立刻返回**（占用 `0` 条 `AffinityThreadPool` 线程、`0` 条 `normal_thread_pool` 线程）；待 C++ `DsaTaskQueue` 真正跑完 `producer_event` 同步与 D2H 拷贝后，先调用 `storage_manager.finish_write(l1_owners)` 提交 L1，再向 Worker 发送 `store_call_id` 完成帧，Worker 的 `LayerwiseStoreFuture.query()` 收到该完成帧后才允许 `vLLM` 释放对应 GPU 显存块【源代码；源代码推断】。
+3. **红线 3（ZMQ PUB 完成帧丢包兜底 + 非 affinity 提权通道）**：
+   - 新增两个极轻量的非 affinity `@server_module_handler` 方法（均不阻塞、微秒级返回，不争抢 `AffinityThreadPool`）：
+     - `layerwise.promote_bundles(instance_id, bundle_ids)`：直接调 C++ `DsaTaskQueue::set_bundles_priority(bundle_ids, P0)` + `sort_priority_level(P0)`；
+     - `layerwise.query_call_status(instance_id, call_ids)`：从服务端有界完成环形表（例如保留最近 4,096 个已完成 `call_id` 的成功/失败状态）查询结果，作为 ZMQ PUB 完成帧丢包时的兜底轮询（例如距最后收到帧超 50 ms 时才触发），做到 100% 免疫 ZMQ PUB 丢帧【源代码推断】。
 
 ---
 
-## 5. 相关源码参考路径索引
+## 5. 三阶段演进全景对比（开发量、风险与 Confidence Level）
+
+| 对比维度 | 第 1 步（版本一：仅按并发切同步/异步，等全 64 层） | 第 2 步（版本二-A：客户端按 Layer 早启，暂不改服务端） | 第 3 步（版本二-B：服务端 C++ 四级优先级 `DsaTaskQueue` `P0/P1/P2/P3`） |
+| --- | --- | --- | --- |
+| 新增 / 修改代码量（相对上一步净增量） | 生产 **~120–160 行**（改 2 文件）+ 单测 ~120–150 行 | 生产净增 **~430–550 行**（+3 文件）+ 单测 ~180–250 行 | 净增 C++ **~220 行** + Python **~280–350 行** + 单测 ~250 行 |
+| 涉及文件 | `lmcache_mp_connector.py`、`vllm_multi_process_adapter.py` | 另增 `async_load_config.py`、`event_pool.py`、`worker_transfer.py` | 另改 `csrc/dsa_xproc_ops.cpp`、`protocol.py`、`dsa_transfer.py`、`layerwise_transfer.py`、`worker_transfer.py` |
+| 服务端与 `LMCache` 主干改动 | 服务端 0 行，`LMCache` 主干 0 行 | 服务端 0 行，`LMCache` 主干 0 行 | 仅改插件服务端与 C++，`LMCache` 主干 0 行 |
+| 工程正确性 Confidence | **92%** | **82%** | **78%**（已逐行核查并规避 `super().retrieve()` 提早放锁与 `max_cpu_workers=1` 两大暗坑） |
+| 预期性能效果 | 彻底消除 24–29 请求同步护航阻塞，预计 `inflight=48` 从 `2,824 ms` 降至 `~2,200–2,350 ms`，`inflight=32` 降至 `~1,500–1,650 ms`；`inflight=8/16` 因少吃后 48 层算搬重叠可能略慢于 `kvshrink-nozip-dsa`【实测推断】 | 单个早启请求拿回后 48 层算搬重叠（单请求快约 `20–45 ms`），但仍受单条 FIFO 限制：`req2` 须等 `req1` 64 层搬完，且冷热混合流量下 `STORE` 仍与 `RETRIEVE` 共队列【源代码推断】 | 完整实现 `P0` 层间交错 + `P1` 逐请求预热合批 + `P2` 待提权 + `P3` 写不挡读，软件调度全面对齐 `KVShrink`；再结合顺序 3（`8K→16K+` 块合并）目标在全并发档位超过 `lmcache-perchunk-kernel`【实测推断】 |
+
+表 5-1 逐列说明：`对比维度` = 工程量、修改范围、正确性信心与预期效果；其余 3 列 = 渐进演进 3 个阶段的逐项对比（每一步均为下一步的地基，零返工）【源代码；实测推断；源代码推断】。
+
+---
+
+## 6. 相关源码参考路径索引
 
 ```text
-LMCache-Layerwise 插件 connector 与 worker adapter:
+LMCache-Layerwise 插件客户端与服务端源码:
   /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/lmcache_layerwise/integration/vllm/lmcache_mp_connector.py
   /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/lmcache_layerwise/integration/vllm/vllm_multi_process_adapter.py
   /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/lmcache_layerwise/v1/multiprocess/transfer_context/worker_transfer.py
   /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/lmcache_layerwise/v1/platform/base/event_pool.py
-LMCache 10-30 主干 connector、metadata 与 adapter（只读参考，0 修改）:
+  /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/lmcache_layerwise/v1/multiprocess/modules/layerwise_transfer.py
+  /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/lmcache_layerwise/v1/multiprocess/dsa_transfer.py
+  /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise-dsa-work/csrc/dsa_xproc_ops.cpp
+LMCache 10-30 主干只读参考源码（0 修改）:
   /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/integration/vllm/lmcache_mp_connector.py
   /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/integration/vllm/lmcache_mp_metadata.py
   /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/integration/vllm/vllm_multi_process_adapter.py
-KVShrink 动态异步加载参考实现:
+  /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/v1/multiprocess/affinity_pool.py
+  /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/v1/multiprocess/config.py
+  /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/v1/multiprocess/modules/lmcache_driven_transfer.py
+  /home/pese/qiuyu/lmcache-upstream/LMCache-pr5806-1030/lmcache/v1/multiprocess/transport/zmq_impl/mq.py
+KVShrink / IAXL 动态异步与四级优先级队列参考源码:
   /home/pese/qiuyu/intel-accel-for-llm-1119/kvshrink/kvshrink_connector.py
   /home/pese/qiuyu/intel-accel-for-llm-1119/kvshrink/async_load_config.py
+  /home/pese/qiuyu/intel-accel-for-llm-1119/iaxl/csrc/include/task_queue.h
+  /home/pese/qiuyu/intel-accel-for-llm-1119/iaxl/csrc/torch_ext/context.h
+  /home/pese/qiuyu/intel-accel-for-llm-1119/iaxl/csrc/torch_ext/zip.cpp
+  /home/pese/qiuyu/intel-accel-for-llm-1119/iaxl/csrc/torch_ext/xfer.cpp
+  /home/pese/qiuyu/intel-accel-for-llm-1119/iaxl/kvflow/flow.py
+  /home/pese/qiuyu/intel-accel-for-llm-1119/iaxl/kvstore/kvstore.py
 ```
