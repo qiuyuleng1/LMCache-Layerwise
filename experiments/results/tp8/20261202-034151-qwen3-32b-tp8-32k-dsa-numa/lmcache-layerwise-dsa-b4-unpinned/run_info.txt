@@ -1,0 +1,13 @@
+config=lmcache-layerwise-dsa-b4-unpinned
+image=qiuyu/vllm-openai-lmcache:v0.33.0-lmcache-f7a4efb-1030-layerwise-f00e7fc-1101-chunkfix
+sha256:5ad4a77cebb2c198aa26cbec2d624be947376a92d87a8a090d8787548b909fc4
+gpu=0,1,2,3,4,5,6,7 tp=8 model=/media/model-space/Qwen3-32B model_name=Qwen3-32B
+batch_layers=4 use_numa=0 run_client_check=1
+dsa_bar1_flush=true dsa_wqs=auto
+l1_size_gb=280 l1_per_numa_gb=140 l1_init_size_gb=20
+chunk_size=256 max_model_len=36000 gpu_memory_utilization=0.9
+doc_length=32000 kv_cache_volume_gb=192 inflight_specs=1:1 8:2 16:2 32:3 48:4
+SERVER_MODULE_SPEC={"module_path":"lmcache_layerwise.v1.multiprocess.modules.layerwise_transfer","config":{"batch_layers":4,"frames_port":5571,"dsa_enable":true,"gdrdrv_dev":"/dev/gdrdrv_xproc","dsa_wqs":"auto","dsa_bar1_flush":true,"dsa_pin_affinity_threads":false}}
+KV_TRANSFER_CONFIG={"kv_connector":"LMCacheLayerwiseMPConnector","kv_connector_module_path":"lmcache_layerwise.integration.vllm.lmcache_mp_connector","kv_role":"kv_both","kv_load_failure_policy":"recompute","kv_connector_extra_config":{"lmcache.mp.host":"tcp://127.0.0.1","lmcache.mp.port":5570}}
+SERVER_COMMAND=lmcache server --host 127.0.0.1 --port 5570 --http-host 127.0.0.1 --http-port 8170 --l1-size-gb 280 --chunk-size 256 --eviction-policy LRU --supported-transfer-mode lmcache_driven --max-gpu-workers 8 --server-module "$SERVER_MODULE_SPEC" 2>&1 | tee /results/lmcache_server.log
+VLLM_COMMAND=vllm serve /model --served-model-name Qwen3-32B --host 127.0.0.1 --port 8171 --tensor-parallel-size 8 --gpu-memory-utilization 0.9 --max-model-len 36000 --no-enable-prefix-caching --kv-transfer-config "$KV_TRANSFER_CONFIG" 2>&1 | tee /results/vllm.log

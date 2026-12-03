@@ -1,0 +1,240 @@
+=== TP=1 dsa0 (wq0.0, PCI 00:01.0, S0 IO Die 0) -> GPU 0 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq0.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                      8.590      12.50 PASS
+D2H               1K IAXL DSA                      5.013      21.42 PASS
+H2D               4K IAXL DSA                      4.857      22.11 PASS
+D2H               4K IAXL DSA                      3.111      34.51 PASS
+H2D               8K IAXL DSA                      3.314      32.40 PASS
+D2H               8K IAXL DSA                      2.885      37.22 PASS
+H2D              16K IAXL DSA                      2.561      41.92 PASS
+D2H              16K IAXL DSA                      2.727      39.37 PASS
+H2D              32K IAXL DSA                      2.489      43.12 PASS
+D2H              32K IAXL DSA                      2.669      40.22 PASS
+H2D              64K IAXL DSA                      2.456      43.70 PASS
+D2H              64K IAXL DSA                      2.638      40.70 PASS
+H2D             128K IAXL DSA                      2.438      44.02 PASS
+D2H             128K IAXL DSA                      2.645      40.58 PASS
+H2D             256K IAXL DSA                      2.426      44.20 PASS
+D2H             256K IAXL DSA                      2.634      40.70 PASS
+H2D             512K IAXL DSA                      2.413      44.32 PASS
+D2H             512K IAXL DSA                      2.623      40.78 PASS
+H2D            1024K IAXL DSA                      2.412      44.35 PASS
+D2H            1024K IAXL DSA                      2.617      40.87 PASS
+H2D            2048K IAXL DSA                      2.409      44.39 PASS
+D2H            2048K IAXL DSA                      2.614      40.91 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa2 (wq2.0, PCI 05:01.0, S0 IO Die 0) -> GPU 0 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq2.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                      9.103      11.80 PASS
+D2H               1K IAXL DSA                      5.140      20.89 PASS
+H2D               4K IAXL DSA                      5.154      20.83 PASS
+D2H               4K IAXL DSA                      3.091      34.73 PASS
+H2D               8K IAXL DSA                      3.463      31.01 PASS
+D2H               8K IAXL DSA                      2.860      37.54 PASS
+H2D              16K IAXL DSA                      2.654      40.46 PASS
+D2H              16K IAXL DSA                      2.729      39.34 PASS
+H2D              32K IAXL DSA                      2.493      43.07 PASS
+D2H              32K IAXL DSA                      2.682      40.02 PASS
+H2D              64K IAXL DSA                      2.457      43.70 PASS
+D2H              64K IAXL DSA                      2.635      40.74 PASS
+H2D             128K IAXL DSA                      2.439      44.02 PASS
+D2H             128K IAXL DSA                      2.646      40.57 PASS
+H2D             256K IAXL DSA                      2.426      44.20 PASS
+D2H             256K IAXL DSA                      2.633      40.72 PASS
+H2D             512K IAXL DSA                      2.414      44.30 PASS
+D2H             512K IAXL DSA                      2.619      40.83 PASS
+H2D            1024K IAXL DSA                      2.413      44.33 PASS
+D2H            1024K IAXL DSA                      2.619      40.84 PASS
+H2D            2048K IAXL DSA                      2.410      44.38 PASS
+D2H            2048K IAXL DSA                      2.615      40.90 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa4 (wq4.0, PCI 0a:01.0, S0 IO Die 1) -> GPU 0 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq4.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                     16.236       6.61 PASS
+D2H               1K IAXL DSA                      5.325      20.16 PASS
+H2D               4K IAXL DSA                     10.572      10.16 PASS
+D2H               4K IAXL DSA                      3.331      32.24 PASS
+H2D               8K IAXL DSA                      6.228      17.24 PASS
+D2H               8K IAXL DSA                      3.053      35.17 PASS
+H2D              16K IAXL DSA                      4.112      26.11 PASS
+D2H              16K IAXL DSA                      2.870      37.41 PASS
+H2D              32K IAXL DSA                      3.092      34.72 PASS
+D2H              32K IAXL DSA                      2.856      37.59 PASS
+H2D              64K IAXL DSA                      2.752      39.00 PASS
+D2H              64K IAXL DSA                      2.817      38.10 PASS
+H2D             128K IAXL DSA                      2.588      41.47 PASS
+D2H             128K IAXL DSA                      2.745      39.11 PASS
+H2D             256K IAXL DSA                      2.509      42.74 PASS
+D2H             256K IAXL DSA                      2.747      39.03 PASS
+H2D             512K IAXL DSA                      2.469      43.32 PASS
+D2H             512K IAXL DSA                      2.744      38.98 PASS
+H2D            1024K IAXL DSA                      2.451      43.64 PASS
+D2H            1024K IAXL DSA                      2.721      39.31 PASS
+H2D            2048K IAXL DSA                      2.442      43.81 PASS
+D2H            2048K IAXL DSA                      2.738      39.07 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa6 (wq6.0, PCI 0f:01.0, S0 IO Die 1) -> GPU 0 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq6.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                     15.947       6.73 PASS
+D2H               1K IAXL DSA                      5.801      18.51 PASS
+H2D               4K IAXL DSA                     10.224      10.50 PASS
+D2H               4K IAXL DSA                      3.295      32.59 PASS
+H2D               8K IAXL DSA                      6.066      17.70 PASS
+D2H               8K IAXL DSA                      3.003      35.76 PASS
+H2D              16K IAXL DSA                      4.024      26.68 PASS
+D2H              16K IAXL DSA                      2.832      37.91 PASS
+H2D              32K IAXL DSA                      3.046      35.25 PASS
+D2H              32K IAXL DSA                      2.795      38.41 PASS
+H2D              64K IAXL DSA                      2.730      39.32 PASS
+D2H              64K IAXL DSA                      2.744      39.12 PASS
+H2D             128K IAXL DSA                      2.586      41.52 PASS
+D2H             128K IAXL DSA                      2.723      39.42 PASS
+H2D             256K IAXL DSA                      2.502      42.85 PASS
+D2H             256K IAXL DSA                      2.714      39.51 PASS
+H2D             512K IAXL DSA                      2.468      43.34 PASS
+D2H             512K IAXL DSA                      2.693      39.71 PASS
+H2D            1024K IAXL DSA                      2.448      43.70 PASS
+D2H            1024K IAXL DSA                      2.701      39.60 PASS
+H2D            2048K IAXL DSA                      2.439      43.85 PASS
+D2H            2048K IAXL DSA                      2.679      39.93 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa8 (wq8.0, PCI 80:01.0, S1 IO Die 0) -> GPU 4 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq8.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                      8.675      12.38 PASS
+D2H               1K IAXL DSA                      5.579      19.24 PASS
+H2D               4K IAXL DSA                      4.880      22.00 PASS
+D2H               4K IAXL DSA                      3.171      33.87 PASS
+H2D               8K IAXL DSA                      3.328      32.26 PASS
+D2H               8K IAXL DSA                      2.870      37.41 PASS
+H2D              16K IAXL DSA                      2.574      41.71 PASS
+D2H              16K IAXL DSA                      2.724      39.42 PASS
+H2D              32K IAXL DSA                      2.487      43.16 PASS
+D2H              32K IAXL DSA                      2.671      40.20 PASS
+H2D              64K IAXL DSA                      2.458      43.67 PASS
+D2H              64K IAXL DSA                      2.642      40.63 PASS
+H2D             128K IAXL DSA                      2.440      44.00 PASS
+D2H             128K IAXL DSA                      2.649      40.52 PASS
+H2D             256K IAXL DSA                      2.425      44.21 PASS
+D2H             256K IAXL DSA                      2.635      40.69 PASS
+H2D             512K IAXL DSA                      2.415      44.29 PASS
+D2H             512K IAXL DSA                      2.622      40.79 PASS
+H2D            1024K IAXL DSA                      2.411      44.36 PASS
+D2H            1024K IAXL DSA                      2.622      40.80 PASS
+H2D            2048K IAXL DSA                      2.410      44.39 PASS
+D2H            2048K IAXL DSA                      2.619      40.84 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa10 (wq10.0, PCI 85:01.0, S1 IO Die 0) -> GPU 4 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq10.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                      9.003      11.93 PASS
+D2H               1K IAXL DSA                      5.733      18.73 PASS
+H2D               4K IAXL DSA                      5.141      20.89 PASS
+D2H               4K IAXL DSA                      3.156      34.03 PASS
+H2D               8K IAXL DSA                      3.466      30.98 PASS
+D2H               8K IAXL DSA                      2.869      37.43 PASS
+H2D              16K IAXL DSA                      2.639      40.68 PASS
+D2H              16K IAXL DSA                      2.724      39.42 PASS
+H2D              32K IAXL DSA                      2.495      43.02 PASS
+D2H              32K IAXL DSA                      2.669      40.22 PASS
+H2D              64K IAXL DSA                      2.455      43.72 PASS
+D2H              64K IAXL DSA                      2.636      40.72 PASS
+H2D             128K IAXL DSA                      2.439      44.02 PASS
+D2H             128K IAXL DSA                      2.652      40.48 PASS
+H2D             256K IAXL DSA                      2.426      44.20 PASS
+D2H             256K IAXL DSA                      2.636      40.68 PASS
+H2D             512K IAXL DSA                      2.417      44.25 PASS
+D2H             512K IAXL DSA                      2.622      40.79 PASS
+H2D            1024K IAXL DSA                      2.410      44.37 PASS
+D2H            1024K IAXL DSA                      2.613      40.93 PASS
+H2D            2048K IAXL DSA                      2.410      44.39 PASS
+D2H            2048K IAXL DSA                      2.616      40.88 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa12 (wq12.0, PCI 8a:01.0, S1 IO Die 1) -> GPU 4 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq12.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                     16.612       6.46 PASS
+D2H               1K IAXL DSA                      5.925      18.12 PASS
+H2D               4K IAXL DSA                     10.515      10.21 PASS
+D2H               4K IAXL DSA                      3.438      31.23 PASS
+H2D               8K IAXL DSA                      6.185      17.36 PASS
+D2H               8K IAXL DSA                      3.042      35.30 PASS
+H2D              16K IAXL DSA                      4.103      26.17 PASS
+D2H              16K IAXL DSA                      2.895      37.08 PASS
+H2D              32K IAXL DSA                      3.087      34.77 PASS
+D2H              32K IAXL DSA                      2.842      37.78 PASS
+H2D              64K IAXL DSA                      2.734      39.26 PASS
+D2H              64K IAXL DSA                      2.805      38.27 PASS
+H2D             128K IAXL DSA                      2.583      41.56 PASS
+D2H             128K IAXL DSA                      2.789      38.49 PASS
+H2D             256K IAXL DSA                      2.509      42.74 PASS
+D2H             256K IAXL DSA                      2.727      39.32 PASS
+H2D             512K IAXL DSA                      2.470      43.31 PASS
+D2H             512K IAXL DSA                      2.748      38.92 PASS
+H2D            1024K IAXL DSA                      2.462      43.45 PASS
+D2H            1024K IAXL DSA                      2.736      39.10 PASS
+H2D            2048K IAXL DSA                      2.440      43.83 PASS
+D2H            2048K IAXL DSA                      2.729      39.19 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+
+=== TP=1 dsa14 (wq14.0, PCI 8f:01.0, S1 IO Die 1) -> GPU 4 ===
+[kv_xfer] copy_chunks_batch: contiguous block size = 1.00 KB, blocks = 104857
+dsa_init: mapped 1 WQ(s) from $IAXL_DSA_WQS (first wq14.0), max_transfer_size=2147483648, max_batch_size=1024
+[kv_xfer] copy_chunks_batch H2D: using Intel DSA backend
+[kv_xfer] copy_chunks_batch D2H: using Intel DSA backend
+Direction   Fragment Method                           ms       GB/s Check
+H2D               1K IAXL DSA                     16.067       6.68 PASS
+D2H               1K IAXL DSA                      5.244      20.47 PASS
+H2D               4K IAXL DSA                     10.095      10.64 PASS
+D2H               4K IAXL DSA                      3.266      32.88 PASS
+H2D               8K IAXL DSA                      5.942      18.07 PASS
+D2H               8K IAXL DSA                      3.001      35.77 PASS
+H2D              16K IAXL DSA                      3.965      27.08 PASS
+D2H              16K IAXL DSA                      2.847      37.71 PASS
+H2D              32K IAXL DSA                      3.029      35.44 PASS
+D2H              32K IAXL DSA                      2.822      38.04 PASS
+H2D              64K IAXL DSA                      2.735      39.25 PASS
+D2H              64K IAXL DSA                      2.765      38.83 PASS
+H2D             128K IAXL DSA                      2.565      41.85 PASS
+D2H             128K IAXL DSA                      2.741      39.16 PASS
+H2D             256K IAXL DSA                      2.502      42.85 PASS
+D2H             256K IAXL DSA                      2.731      39.26 PASS
+H2D             512K IAXL DSA                      2.465      43.39 PASS
+D2H             512K IAXL DSA                      2.702      39.59 PASS
+H2D            1024K IAXL DSA                      2.448      43.69 PASS
+D2H            1024K IAXL DSA                      2.722      39.30 PASS
+H2D            2048K IAXL DSA                      2.439      43.84 PASS
+D2H            2048K IAXL DSA                      2.710      39.46 PASS
+[iaxl] config: qat_zip=ON iaa_zip=OFF cpu_zip=OFF qat_instances=4 iaa_instances=0 cpu_zip_threads=0 omp_threads=4 use_omp=ON cpus=128 compression=ON zip_level=1 data_shuffle=OFF exponent_only=OFF lossy_trunc=0 dsa_gd=ON profile=disabled
+

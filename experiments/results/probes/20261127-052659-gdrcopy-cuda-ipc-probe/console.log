@@ -1,0 +1,29 @@
+[gdrcopy-probe] 2026-11-27 05:27:00 UTC collecting environment info
+[gdrcopy-probe] 2026-11-27 05:27:02 UTC compiling gdr_dsa_probe.c inside iaxl.vllm
+[gdrcopy-probe] 2026-11-27 05:27:02 UTC running probe_gdrcopy_ipc.py (GPU_A=2/wq4.0, GPU_B=6/wq12.0)
+[probe] T1-same-proc GPU=2 WQ=wq4.0 64 MB
+{"case_id": "T1-same-proc", "proc_mode": "同进程（模拟 KVShrink）", "ipc_mode": "无（同进程 PyTorch tensor）", "num_gpus": 1, "size_label": "64 MB", "pin_ok": true, "map_ok": true, "h2d_ok": true, "d2h_ok": true, "note": "map=0.26ms, sync_rc=0"}
+[probe] T1-cross-pytorch GPU=2 WQ=wq4.0 64 MB
+[W1127 05:27:07.969557014 CudaIPCTypes.cpp:16] Producer process has been terminated before all shared CUDA tensors released. See Note [Sharing CUDA tensors]
+{"case_id": "T1-cross-pytorch", "proc_mode": "跨进程（模拟 LMCache `lmcache_driven`）", "ipc_mode": "PyTorch `_share_cuda_()`", "num_gpus": 1, "size_label": "64 MB", "pin_ok": false, "map_ok": false, "h2d_ok": null, "d2h_ok": null, "note": "gpu2: pin_rc=22, map_rc=-999, info_rc=-999"}
+[probe] T2-cross-raw GPU=2 WQ=wq4.0 64 MB
+{"case_id": "T2-cross-raw", "proc_mode": "跨进程（模拟 LMCache `lmcache_driven`）", "ipc_mode": "原生 `cudaIpcGetMemHandle`", "num_gpus": 1, "size_label": "64 MB", "pin_ok": false, "map_ok": false, "h2d_ok": null, "d2h_ok": null, "note": "gpu2: pin_rc=22, map_rc=-999, info_rc=-999"}
+[probe] T2-cross-vmm GPU=2 WQ=wq4.0 64 MB
+{"case_id": "T2-cross-vmm", "proc_mode": "跨进程（模拟 LMCache `lmcache_driven`）", "ipc_mode": "CUDA VMM（POSIX FD）", "num_gpus": 1, "size_label": "64 MB", "pin_ok": false, "map_ok": false, "h2d_ok": null, "d2h_ok": null, "note": "gpu2: pin_rc=22, map_rc=-999, info_rc=-999"}
+[probe] ALL DONE
+[gdrcopy-probe] 2026-11-27 05:27:12 UTC copied results to /home/pese/qiuyu/lmcache-upstream/layerwise-image/results/20261127-052659-gdrcopy-cuda-ipc-probe (exit=0)
+# GDRCopy 跨进程 CUDA IPC 映射与 Intel DSA 实测汇总
+
+## 表 1：GDRCopy 跨进程 CUDA IPC 映射与读写正确性结果（测试 1、2、3）
+
+| 测试编号 | 进程模式 | CUDA IPC 方式 | GPU 卡数（张） | 映射显存大小（每卡） | `gdr_pin_buffer` 结果 | `gdr_map` 结果 | H2D DSA 逐字节校验 | D2H DSA 逐字节校验 | 失败错误码或备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1-same-proc | 同进程（模拟 KVShrink） | 无（同进程 PyTorch tensor） | 1 | 64 MB | 成功 | 成功 | 通过 | 通过 | map=0.26ms, sync_rc=0 |
+| T1-cross-pytorch | 跨进程（模拟 LMCache `lmcache_driven`） | PyTorch `_share_cuda_()` | 1 | 64 MB | 失败 | 失败 | 未执行 | 未执行 | gpu2: pin_rc=22, map_rc=-999, info_rc=-999 |
+| T2-cross-raw | 跨进程（模拟 LMCache `lmcache_driven`） | 原生 `cudaIpcGetMemHandle` | 1 | 64 MB | 失败 | 失败 | 未执行 | 未执行 | gpu2: pin_rc=22, map_rc=-999, info_rc=-999 |
+| T2-cross-vmm | 跨进程（模拟 LMCache `lmcache_driven`） | CUDA VMM（POSIX FD） | 1 | 64 MB | 失败 | 失败 | 未执行 | 未执行 | gpu2: pin_rc=22, map_rc=-999, info_rc=-999 |
+
+## 表 2：单进程多卡跨 NUMA 亲和性带宽对比（测试 4，GPU 2 与 GPU 6，每次搬运 256 MB，20 次实测中位数）
+
+测试 4 未运行或失败：跨进程 GDRCopy 映射未通过测试 1，跳过大显存与跨 NUMA 带宽测试
+[gdrcopy-probe] 2026-11-27 05:27:12 UTC ALL DONE: /home/pese/qiuyu/lmcache-upstream/layerwise-image/results/20261127-052659-gdrcopy-cuda-ipc-probe/summary.md

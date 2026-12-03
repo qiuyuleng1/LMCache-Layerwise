@@ -1,0 +1,42 @@
+=== date ===
+Fri Nov 27 05:27:00 UTC 2026
+=== nvidia-smi ===
+index, name, driver_version, pci.bus_id, memory.total [MiB]
+0, NVIDIA RTX 6000D, 595.91.07, 00000000:38:00.0, 85651 MiB
+1, NVIDIA RTX 6000D, 595.91.07, 00000000:3A:00.0, 85651 MiB
+2, NVIDIA RTX 6000D, 595.91.07, 00000000:48:00.0, 85651 MiB
+3, NVIDIA RTX 6000D, 595.91.07, 00000000:49:00.0, 85651 MiB
+4, NVIDIA RTX 6000D, 595.91.07, 00000000:B8:00.0, 85651 MiB
+5, NVIDIA RTX 6000D, 595.91.07, 00000000:B9:00.0, 85651 MiB
+6, NVIDIA RTX 6000D, 595.91.07, 00000000:C8:00.0, 85651 MiB
+7, NVIDIA RTX 6000D, 595.91.07, 00000000:C9:00.0, 85651 MiB
+=== BAR1 ===
+GPU 00000000:48:00.0
+        Total                                          : 85651 MiB
+        Used                                           : 0 MiB
+        Free                                           : 85043 MiB
+    BAR1 Memory Usage
+        Total                                          : 131072 MiB
+        Used                                           : 0 MiB
+        Free                                           : 131072 MiB
+        Total                                          : 0 MiB
+        Used                                           : 0 MiB
+        Free                                           : 0 MiB
+GPU 00000000:C8:00.0
+        Total                                          : 85651 MiB
+        Used                                           : 0 MiB
+        Free                                           : 85043 MiB
+    BAR1 Memory Usage
+        Total                                          : 131072 MiB
+        Used                                           : 0 MiB
+        Free                                           : 131072 MiB
+        Total                                          : 0 MiB
+        Used                                           : 0 MiB
+        Free                                           : 0 MiB
+=== gdrdrv ===
+2.6
+=== DSA WQs ===
+wq4.0 mode=dedicated bof=1 max_batch=1024 numa=0
+wq12.0 mode=dedicated bof=1 max_batch=1024 numa=1
+=== python/torch/cuda ===
+torch 2.13.0+cu130 cuda 13.0

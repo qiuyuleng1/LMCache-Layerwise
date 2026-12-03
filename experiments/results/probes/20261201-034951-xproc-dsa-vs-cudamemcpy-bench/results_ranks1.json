@@ -1,0 +1,1922 @@
+[
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 10.87,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 24.7,
+    "min_rank_gbps": 24.7,
+    "max_rank_gbps": 24.7,
+    "per_rank_gbps": [
+      24.7
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 10.882,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 24.67,
+    "min_rank_gbps": 24.67,
+    "max_rank_gbps": 24.67,
+    "per_rank_gbps": [
+      24.67
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 112.07,
+    "avg_event_ms": 112.064,
+    "mean_gbps": 2.4,
+    "min_rank_gbps": 2.4,
+    "max_rank_gbps": 2.4,
+    "per_rank_gbps": [
+      2.4
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 111.085,
+    "avg_event_ms": 111.078,
+    "mean_gbps": 2.42,
+    "min_rank_gbps": 2.42,
+    "max_rank_gbps": 2.42,
+    "per_rank_gbps": [
+      2.42
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.643,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.12,
+    "min_rank_gbps": 35.12,
+    "max_rank_gbps": 35.12,
+    "per_rank_gbps": [
+      35.12
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.644,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.12,
+    "min_rank_gbps": 35.12,
+    "max_rank_gbps": 35.12,
+    "per_rank_gbps": [
+      35.12
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 55.732,
+    "avg_event_ms": 55.725,
+    "mean_gbps": 4.82,
+    "min_rank_gbps": 4.82,
+    "max_rank_gbps": 4.82,
+    "per_rank_gbps": [
+      4.82
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 55.483,
+    "avg_event_ms": 55.476,
+    "mean_gbps": 4.84,
+    "min_rank_gbps": 4.84,
+    "max_rank_gbps": 4.84,
+    "per_rank_gbps": [
+      4.84
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.075,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.18,
+    "min_rank_gbps": 44.18,
+    "max_rank_gbps": 44.18,
+    "per_rank_gbps": [
+      44.18
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.12,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 43.86,
+    "min_rank_gbps": 43.86,
+    "max_rank_gbps": 43.86,
+    "per_rank_gbps": [
+      43.86
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 31.289,
+    "avg_event_ms": 31.281,
+    "mean_gbps": 8.58,
+    "min_rank_gbps": 8.58,
+    "max_rank_gbps": 8.58,
+    "per_rank_gbps": [
+      8.58
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 31.182,
+    "avg_event_ms": 31.175,
+    "mean_gbps": 8.61,
+    "min_rank_gbps": 8.61,
+    "max_rank_gbps": 8.61,
+    "per_rank_gbps": [
+      8.61
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.048,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.38,
+    "min_rank_gbps": 44.38,
+    "max_rank_gbps": 44.38,
+    "per_rank_gbps": [
+      44.38
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.048,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.39,
+    "min_rank_gbps": 44.39,
+    "max_rank_gbps": 44.39,
+    "per_rank_gbps": [
+      44.39
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 18.42,
+    "avg_event_ms": 18.412,
+    "mean_gbps": 14.57,
+    "min_rank_gbps": 14.57,
+    "max_rank_gbps": 14.57,
+    "per_rank_gbps": [
+      14.57
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 18.45,
+    "avg_event_ms": 18.442,
+    "mean_gbps": 14.55,
+    "min_rank_gbps": 14.55,
+    "max_rank_gbps": 14.55,
+    "per_rank_gbps": [
+      14.55
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.041,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.44,
+    "min_rank_gbps": 44.44,
+    "max_rank_gbps": 44.44,
+    "per_rank_gbps": [
+      44.44
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.04,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.44,
+    "min_rank_gbps": 44.44,
+    "max_rank_gbps": 44.44,
+    "per_rank_gbps": [
+      44.44
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 11.793,
+    "avg_event_ms": 11.785,
+    "mean_gbps": 22.76,
+    "min_rank_gbps": 22.76,
+    "max_rank_gbps": 22.76,
+    "per_rank_gbps": [
+      22.76
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 11.725,
+    "avg_event_ms": 11.718,
+    "mean_gbps": 22.89,
+    "min_rank_gbps": 22.89,
+    "max_rank_gbps": 22.89,
+    "per_rank_gbps": [
+      22.89
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.04,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.44,
+    "min_rank_gbps": 44.44,
+    "max_rank_gbps": 44.44,
+    "per_rank_gbps": [
+      44.44
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.043,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.42,
+    "min_rank_gbps": 44.42,
+    "max_rank_gbps": 44.42,
+    "per_rank_gbps": [
+      44.42
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 8.289,
+    "avg_event_ms": 8.281,
+    "mean_gbps": 32.39,
+    "min_rank_gbps": 32.39,
+    "max_rank_gbps": 32.39,
+    "per_rank_gbps": [
+      32.39
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 8.198,
+    "avg_event_ms": 8.19,
+    "mean_gbps": 32.74,
+    "min_rank_gbps": 32.74,
+    "max_rank_gbps": 32.74,
+    "per_rank_gbps": [
+      32.74
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.052,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.36,
+    "min_rank_gbps": 44.36,
+    "max_rank_gbps": 44.36,
+    "per_rank_gbps": [
+      44.36
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.054,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.34,
+    "min_rank_gbps": 44.34,
+    "max_rank_gbps": 44.34,
+    "per_rank_gbps": [
+      44.34
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 6.588,
+    "avg_event_ms": 6.581,
+    "mean_gbps": 40.74,
+    "min_rank_gbps": 40.74,
+    "max_rank_gbps": 40.74,
+    "per_rank_gbps": [
+      40.74
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 6.557,
+    "avg_event_ms": 6.55,
+    "mean_gbps": 40.94,
+    "min_rank_gbps": 40.94,
+    "max_rank_gbps": 40.94,
+    "per_rank_gbps": [
+      40.94
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.048,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.39,
+    "min_rank_gbps": 44.39,
+    "max_rank_gbps": 44.39,
+    "per_rank_gbps": [
+      44.39
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.051,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.36,
+    "min_rank_gbps": 44.36,
+    "max_rank_gbps": 44.36,
+    "per_rank_gbps": [
+      44.36
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 5.727,
+    "avg_event_ms": 5.719,
+    "mean_gbps": 46.87,
+    "min_rank_gbps": 46.87,
+    "max_rank_gbps": 46.87,
+    "per_rank_gbps": [
+      46.87
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 5.712,
+    "avg_event_ms": 5.704,
+    "mean_gbps": 46.99,
+    "min_rank_gbps": 46.99,
+    "max_rank_gbps": 46.99,
+    "per_rank_gbps": [
+      46.99
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.036,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.48,
+    "min_rank_gbps": 44.48,
+    "max_rank_gbps": 44.48,
+    "per_rank_gbps": [
+      44.48
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.051,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.36,
+    "min_rank_gbps": 44.36,
+    "max_rank_gbps": 44.36,
+    "per_rank_gbps": [
+      44.36
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 5.301,
+    "avg_event_ms": 5.294,
+    "mean_gbps": 50.63,
+    "min_rank_gbps": 50.63,
+    "max_rank_gbps": 50.63,
+    "per_rank_gbps": [
+      50.63
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 5.282,
+    "avg_event_ms": 5.275,
+    "mean_gbps": 50.82,
+    "min_rank_gbps": 50.82,
+    "max_rank_gbps": 50.82,
+    "per_rank_gbps": [
+      50.82
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.036,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.47,
+    "min_rank_gbps": 44.47,
+    "max_rank_gbps": 44.47,
+    "per_rank_gbps": [
+      44.47
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.035,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.48,
+    "min_rank_gbps": 44.48,
+    "max_rank_gbps": 44.48,
+    "per_rank_gbps": [
+      44.48
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 5.084,
+    "avg_event_ms": 5.077,
+    "mean_gbps": 52.8,
+    "min_rank_gbps": 52.8,
+    "max_rank_gbps": 52.8,
+    "per_rank_gbps": [
+      52.8
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 5.085,
+    "avg_event_ms": 5.077,
+    "mean_gbps": 52.79,
+    "min_rank_gbps": 52.79,
+    "max_rank_gbps": 52.79,
+    "per_rank_gbps": [
+      52.79
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.048,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.39,
+    "min_rank_gbps": 44.39,
+    "max_rank_gbps": 44.39,
+    "per_rank_gbps": [
+      44.39
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.048,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.39,
+    "min_rank_gbps": 44.39,
+    "max_rank_gbps": 44.39,
+    "per_rank_gbps": [
+      44.39
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.976,
+    "avg_event_ms": 4.968,
+    "mean_gbps": 53.95,
+    "min_rank_gbps": 53.95,
+    "max_rank_gbps": 53.95,
+    "per_rank_gbps": [
+      53.95
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 4.979,
+    "avg_event_ms": 4.971,
+    "mean_gbps": 53.91,
+    "min_rank_gbps": 53.91,
+    "max_rank_gbps": 53.91,
+    "per_rank_gbps": [
+      53.91
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 6.05,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.37,
+    "min_rank_gbps": 44.37,
+    "max_rank_gbps": 44.37,
+    "per_rank_gbps": [
+      44.37
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 6.045,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 44.41,
+    "min_rank_gbps": 44.41,
+    "max_rank_gbps": 44.41,
+    "per_rank_gbps": [
+      44.41
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.901,
+    "avg_event_ms": 4.893,
+    "mean_gbps": 54.77,
+    "min_rank_gbps": 54.77,
+    "max_rank_gbps": 54.77,
+    "per_rank_gbps": [
+      54.77
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "H2D",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 4.924,
+    "avg_event_ms": 4.916,
+    "mean_gbps": 54.51,
+    "min_rank_gbps": 54.51,
+    "max_rank_gbps": 54.51,
+    "per_rank_gbps": [
+      54.51
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.579,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.42,
+    "min_rank_gbps": 35.42,
+    "max_rank_gbps": 35.42,
+    "per_rank_gbps": [
+      35.42
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.585,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.39,
+    "min_rank_gbps": 35.39,
+    "max_rank_gbps": 35.39,
+    "per_rank_gbps": [
+      35.39
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 97.154,
+    "avg_event_ms": 97.148,
+    "mean_gbps": 2.76,
+    "min_rank_gbps": 2.76,
+    "max_rank_gbps": 2.76,
+    "per_rank_gbps": [
+      2.76
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4,
+    "frag_label": "4K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 109.214,
+    "avg_event_ms": 109.208,
+    "mean_gbps": 2.46,
+    "min_rank_gbps": 2.46,
+    "max_rank_gbps": 2.46,
+    "per_rank_gbps": [
+      2.46
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.433,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.12,
+    "min_rank_gbps": 36.12,
+    "max_rank_gbps": 36.12,
+    "per_rank_gbps": [
+      36.12
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.426,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.15,
+    "min_rank_gbps": 36.15,
+    "max_rank_gbps": 36.15,
+    "per_rank_gbps": [
+      36.15
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 48.397,
+    "avg_event_ms": 48.392,
+    "mean_gbps": 5.55,
+    "min_rank_gbps": 5.55,
+    "max_rank_gbps": 5.55,
+    "per_rank_gbps": [
+      5.55
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8,
+    "frag_label": "8K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 54.632,
+    "avg_event_ms": 54.624,
+    "mean_gbps": 4.91,
+    "min_rank_gbps": 4.91,
+    "max_rank_gbps": 4.91,
+    "per_rank_gbps": [
+      4.91
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.419,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.18,
+    "min_rank_gbps": 36.18,
+    "max_rank_gbps": 36.18,
+    "per_rank_gbps": [
+      36.18
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.418,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.19,
+    "min_rank_gbps": 36.19,
+    "max_rank_gbps": 36.19,
+    "per_rank_gbps": [
+      36.19
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 24.189,
+    "avg_event_ms": 24.182,
+    "mean_gbps": 11.1,
+    "min_rank_gbps": 11.1,
+    "max_rank_gbps": 11.1,
+    "per_rank_gbps": [
+      11.1
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 16,
+    "frag_label": "16K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 27.409,
+    "avg_event_ms": 27.403,
+    "mean_gbps": 9.79,
+    "min_rank_gbps": 9.79,
+    "max_rank_gbps": 9.79,
+    "per_rank_gbps": [
+      9.79
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.417,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.19,
+    "min_rank_gbps": 36.19,
+    "max_rank_gbps": 36.19,
+    "per_rank_gbps": [
+      36.19
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.415,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.2,
+    "min_rank_gbps": 36.2,
+    "max_rank_gbps": 36.2,
+    "per_rank_gbps": [
+      36.2
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 12.164,
+    "avg_event_ms": 12.157,
+    "mean_gbps": 22.07,
+    "min_rank_gbps": 22.07,
+    "max_rank_gbps": 22.07,
+    "per_rank_gbps": [
+      22.07
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 32,
+    "frag_label": "32K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 13.714,
+    "avg_event_ms": 13.706,
+    "mean_gbps": 19.57,
+    "min_rank_gbps": 19.57,
+    "max_rank_gbps": 19.57,
+    "per_rank_gbps": [
+      19.57
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.411,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.22,
+    "min_rank_gbps": 36.22,
+    "max_rank_gbps": 36.22,
+    "per_rank_gbps": [
+      36.22
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.414,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.21,
+    "min_rank_gbps": 36.21,
+    "max_rank_gbps": 36.21,
+    "per_rank_gbps": [
+      36.21
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 6.186,
+    "avg_event_ms": 6.18,
+    "mean_gbps": 43.39,
+    "min_rank_gbps": 43.39,
+    "max_rank_gbps": 43.39,
+    "per_rank_gbps": [
+      43.39
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 64,
+    "frag_label": "64K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 7.744,
+    "avg_event_ms": 7.736,
+    "mean_gbps": 34.67,
+    "min_rank_gbps": 34.67,
+    "max_rank_gbps": 34.67,
+    "per_rank_gbps": [
+      34.67
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.412,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.22,
+    "min_rank_gbps": 36.22,
+    "max_rank_gbps": 36.22,
+    "per_rank_gbps": [
+      36.22
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.411,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 36.22,
+    "min_rank_gbps": 36.22,
+    "max_rank_gbps": 36.22,
+    "per_rank_gbps": [
+      36.22
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 5.256,
+    "avg_event_ms": 5.248,
+    "mean_gbps": 51.07,
+    "min_rank_gbps": 51.07,
+    "max_rank_gbps": 51.07,
+    "per_rank_gbps": [
+      51.07
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 128,
+    "frag_label": "128K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 6.626,
+    "avg_event_ms": 6.618,
+    "mean_gbps": 40.51,
+    "min_rank_gbps": 40.51,
+    "max_rank_gbps": 40.51,
+    "per_rank_gbps": [
+      40.51
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.468,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.94,
+    "min_rank_gbps": 35.94,
+    "max_rank_gbps": 35.94,
+    "per_rank_gbps": [
+      35.94
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.472,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.92,
+    "min_rank_gbps": 35.92,
+    "max_rank_gbps": 35.92,
+    "per_rank_gbps": [
+      35.92
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.956,
+    "avg_event_ms": 4.949,
+    "mean_gbps": 54.16,
+    "min_rank_gbps": 54.16,
+    "max_rank_gbps": 54.16,
+    "per_rank_gbps": [
+      54.16
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 256,
+    "frag_label": "256K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 5.725,
+    "avg_event_ms": 5.717,
+    "mean_gbps": 46.89,
+    "min_rank_gbps": 46.89,
+    "max_rank_gbps": 46.89,
+    "per_rank_gbps": [
+      46.89
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.469,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.94,
+    "min_rank_gbps": 35.94,
+    "max_rank_gbps": 35.94,
+    "per_rank_gbps": [
+      35.94
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.465,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.96,
+    "min_rank_gbps": 35.96,
+    "max_rank_gbps": 35.96,
+    "per_rank_gbps": [
+      35.96
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.823,
+    "avg_event_ms": 4.815,
+    "mean_gbps": 55.66,
+    "min_rank_gbps": 55.66,
+    "max_rank_gbps": 55.66,
+    "per_rank_gbps": [
+      55.66
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 512,
+    "frag_label": "512K",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 5.192,
+    "avg_event_ms": 5.184,
+    "mean_gbps": 51.7,
+    "min_rank_gbps": 51.7,
+    "max_rank_gbps": 51.7,
+    "per_rank_gbps": [
+      51.7
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.466,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.96,
+    "min_rank_gbps": 35.96,
+    "max_rank_gbps": 35.96,
+    "per_rank_gbps": [
+      35.96
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.466,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.95,
+    "min_rank_gbps": 35.95,
+    "max_rank_gbps": 35.95,
+    "per_rank_gbps": [
+      35.95
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.753,
+    "avg_event_ms": 4.745,
+    "mean_gbps": 56.48,
+    "min_rank_gbps": 56.48,
+    "max_rank_gbps": 56.48,
+    "per_rank_gbps": [
+      56.48
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 1024,
+    "frag_label": "1M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 4.936,
+    "avg_event_ms": 4.928,
+    "mean_gbps": 54.39,
+    "min_rank_gbps": 54.39,
+    "max_rank_gbps": 54.39,
+    "per_rank_gbps": [
+      54.39
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.47,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.93,
+    "min_rank_gbps": 35.93,
+    "max_rank_gbps": 35.93,
+    "per_rank_gbps": [
+      35.93
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.468,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.94,
+    "min_rank_gbps": 35.94,
+    "max_rank_gbps": 35.94,
+    "per_rank_gbps": [
+      35.94
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.716,
+    "avg_event_ms": 4.709,
+    "mean_gbps": 56.92,
+    "min_rank_gbps": 56.92,
+    "max_rank_gbps": 56.92,
+    "per_rank_gbps": [
+      56.92
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 2048,
+    "frag_label": "2M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 4.813,
+    "avg_event_ms": 4.806,
+    "mean_gbps": 55.77,
+    "min_rank_gbps": 55.77,
+    "max_rank_gbps": 55.77,
+    "per_rank_gbps": [
+      55.77
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.465,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.96,
+    "min_rank_gbps": 35.96,
+    "max_rank_gbps": 35.96,
+    "per_rank_gbps": [
+      35.96
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.463,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.97,
+    "min_rank_gbps": 35.97,
+    "max_rank_gbps": 35.97,
+    "per_rank_gbps": [
+      35.97
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.699,
+    "avg_event_ms": 4.692,
+    "mean_gbps": 57.12,
+    "min_rank_gbps": 57.12,
+    "max_rank_gbps": 57.12,
+    "per_rank_gbps": [
+      57.12
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 4096,
+    "frag_label": "4M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 4.746,
+    "avg_event_ms": 4.739,
+    "mean_gbps": 56.56,
+    "min_rank_gbps": 56.56,
+    "max_rank_gbps": 56.56,
+    "per_rank_gbps": [
+      56.56
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "xproc_dsa_scattered",
+    "method_label": "XProc DSA (Scattered)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (random)",
+    "iterations": 5,
+    "avg_wall_ms": 7.463,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.97,
+    "min_rank_gbps": 35.97,
+    "max_rank_gbps": 35.97,
+    "per_rank_gbps": [
+      35.97
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "xproc_dsa_contiguous",
+    "method_label": "XProc DSA (Contiguous)",
+    "xproc_mode": "Process A export_fd -> Process B BAR1 (linear)",
+    "iterations": 5,
+    "avg_wall_ms": 7.466,
+    "avg_event_ms": -1.0,
+    "mean_gbps": 35.95,
+    "min_rank_gbps": 35.95,
+    "max_rank_gbps": 35.95,
+    "per_rank_gbps": [
+      35.95
+    ],
+    "all_valid": false
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "lmcache_kernel_front",
+    "method_label": "LMCache Kernel-Front (4-slot)",
+    "xproc_mode": "Process A live, Process B local 4-slot temp GPU",
+    "iterations": 5,
+    "avg_wall_ms": 4.692,
+    "avg_event_ms": 4.684,
+    "mean_gbps": 57.22,
+    "min_rank_gbps": 57.22,
+    "max_rank_gbps": 57.22,
+    "per_rank_gbps": [
+      57.22
+    ],
+    "all_valid": true
+  },
+  {
+    "direction": "D2H",
+    "ranks": 1,
+    "total_mib": 256,
+    "frag_kib": 8192,
+    "frag_label": "8M",
+    "method_key": "cuda_scattered_ipc",
+    "method_label": "CUDA Copy (Scattered IPC)",
+    "xproc_mode": "Process A cudaIpc -> Process B cudaMemcpyAsync",
+    "iterations": 5,
+    "avg_wall_ms": 4.714,
+    "avg_event_ms": 4.707,
+    "mean_gbps": 56.94,
+    "min_rank_gbps": 56.94,
+    "max_rank_gbps": 56.94,
+    "per_rank_gbps": [
+      56.94
+    ],
+    "all_valid": false
+  }
+]

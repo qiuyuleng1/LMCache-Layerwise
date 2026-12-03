@@ -1,0 +1,56 @@
+{
+  "table1": [
+    {
+      "case_id": "T1-same-proc",
+      "proc_mode": "同进程（模拟 KVShrink）",
+      "ipc_mode": "无（同进程 PyTorch tensor）",
+      "num_gpus": 1,
+      "size_label": "64 MB",
+      "pin_ok": true,
+      "map_ok": true,
+      "h2d_ok": true,
+      "d2h_ok": true,
+      "note": "map=0.26ms, sync_rc=0"
+    },
+    {
+      "case_id": "T1-cross-pytorch",
+      "proc_mode": "跨进程（模拟 LMCache `lmcache_driven`）",
+      "ipc_mode": "PyTorch `_share_cuda_()`",
+      "num_gpus": 1,
+      "size_label": "64 MB",
+      "pin_ok": false,
+      "map_ok": false,
+      "h2d_ok": null,
+      "d2h_ok": null,
+      "note": "gpu2: pin_rc=22, map_rc=-999, info_rc=-999"
+    },
+    {
+      "case_id": "T2-cross-raw",
+      "proc_mode": "跨进程（模拟 LMCache `lmcache_driven`）",
+      "ipc_mode": "原生 `cudaIpcGetMemHandle`",
+      "num_gpus": 1,
+      "size_label": "64 MB",
+      "pin_ok": false,
+      "map_ok": false,
+      "h2d_ok": null,
+      "d2h_ok": null,
+      "note": "gpu2: pin_rc=22, map_rc=-999, info_rc=-999"
+    },
+    {
+      "case_id": "T2-cross-vmm",
+      "proc_mode": "跨进程（模拟 LMCache `lmcache_driven`）",
+      "ipc_mode": "CUDA VMM（POSIX FD）",
+      "num_gpus": 1,
+      "size_label": "64 MB",
+      "pin_ok": false,
+      "map_ok": false,
+      "h2d_ok": null,
+      "d2h_ok": null,
+      "note": "gpu2: pin_rc=22, map_rc=-999, info_rc=-999"
+    }
+  ],
+  "table2": {
+    "ok": false,
+    "error": "跨进程 GDRCopy 映射未通过测试 1，跳过大显存与跨 NUMA 带宽测试"
+  }
+}

@@ -1,0 +1,36 @@
+[32;20m[2026-12-02 08:06:16,615] LMCache INFO:[0m torch_dev=<module 'torch.cuda' from '/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py'>, torch_device_type=cuda [3m(_device_detect.py:311:lmcache.v1.platform._device_detect)[0m
+[32;20m[2026-12-02 08:06:16,615] LMCache INFO:[0m Auto-selected backend [cuda] for accelerator 'cuda' from candidate backends [cuda, rocm]. [3m(__init__.py:154:lmcache.v1.platform)[0m
+[32;20m[2026-12-02 08:06:16,903] LMCache INFO:[0m CudaPinMemoryBackend: using torch cudart [3m(pin_memory.py:91:lmcache.v1.platform.devices.cuda.pin_memory)[0m
+[32;20m[2026-12-02 08:06:17,987] LMCache INFO:[0m LazyMemoryAllocator: Expanded 3072 MB pinned memory, now total is 4096 MB / 4096 MB (100.0%) [3m(lazy_memory_allocator.py:354:lmcache.v1.memory_allocators.lazy_memory_allocator)[0m
+[32;20m[2026-12-02 08:06:19,835] LMCache INFO:[0m LazyMemoryAllocator: Expanded 3072 MB pinned memory, now total is 4096 MB / 4096 MB (100.0%) [3m(lazy_memory_allocator.py:354:lmcache.v1.memory_allocators.lazy_memory_allocator)[0m
+[32;20m[2026-12-02 08:06:21,439] LMCache INFO:[0m LazyMemoryAllocator: Expanded 3072 MB pinned memory, now total is 4096 MB / 4096 MB (100.0%) [3m(lazy_memory_allocator.py:354:lmcache.v1.memory_allocators.lazy_memory_allocator)[0m
+=== PROBE A: LazyMemoryAllocator numa_maps & smaps (4 GiB pools, init=1 GiB) ===
+
+[unpinned (numa_mapping=None)] alloc+expand=1.08s base=0x7a0cf81ff000 vma=0x7a0cf81fe000
+  numa_maps: 7a0cf81fe000 default anon=1048577 dirty=1048577 active=7 N1=1048577 kernelpagesize_kB=4
+  smaps.Size: 4194312 kB
+  smaps.Rss: 4194308 kB
+  smaps.AnonHugePages: 0 kB
+  smaps.VmFlags: rd wr mr mw me ac sd
+
+[numa0 (MPOL_BIND node 0)] alloc+expand=1.75s base=0x7a0bc0000000 vma=0x7a0bc0000000
+  numa_maps: 7a0bc0000000 bind:0 anon=1048576 dirty=1048576 active=0 N0=1048576 kernelpagesize_kB=4
+  smaps.Size: 4194304 kB
+  smaps.Rss: 4194304 kB
+  smaps.AnonHugePages: 0 kB
+  smaps.VmFlags: rd wr mr mw me ac sd
+
+[numa1 (MPOL_BIND node 1)] alloc+expand=1.39s base=0x7a0bc0000000 vma=0x7a0bc0000000
+  numa_maps: 7a0bc0000000 bind:1 anon=1048576 dirty=1048576 active=1 N1=1048576 kernelpagesize_kB=4
+  smaps.Size: 4194304 kB
+  smaps.Rss: 4194304 kB
+  smaps.AnonHugePages: 0 kB
+  smaps.VmFlags: rd wr mr mw me ac sd
+
+=== PROBE C: 8-thread inter-batch-python-gap (GIL + _FramePublisher._lock) ===
+  b4 (16 batches)  unpinned        | gap_sum: med= 0.13 mean= 0.15 p95= 0.24 ms | gap_max: med= 0.02 p95= 0.04 ms
+  b4 (16 batches)  pinned_4N0_4N1  | gap_sum: med= 0.19 mean= 0.18 p95= 0.26 ms | gap_max: med= 0.02 p95= 0.05 ms
+  b4 (16 batches)  pinned_all_N0   | gap_sum: med= 0.11 mean= 0.11 p95= 0.14 ms | gap_max: med= 0.01 p95= 0.03 ms
+  b1 (64 batches)  unpinned        | gap_sum: med= 0.51 mean= 0.61 p95= 0.98 ms | gap_max: med= 0.02 p95= 0.04 ms
+  b1 (64 batches)  pinned_4N0_4N1  | gap_sum: med= 0.84 mean= 0.80 p95= 1.04 ms | gap_max: med= 0.03 p95= 0.08 ms
+  b1 (64 batches)  pinned_all_N0   | gap_sum: med= 0.47 mean= 0.48 p95= 0.51 ms | gap_max: med= 0.02 p95= 0.03 ms

@@ -1,0 +1,77 @@
+{
+ "phase_counter_deltas": {
+  "cold": {
+   "vllm": {
+    "vllm:prompt_tokens_total": 29511.0,
+    "vllm:prefix_cache_queries_total": 0.0,
+    "vllm:prefix_cache_hits_total": 0.0,
+    "vllm:external_prefix_cache_queries_total": 29511.0,
+    "vllm:external_prefix_cache_hits_total": 0.0
+   },
+   "lmcache": {
+    "lmcache_mp_lookup_requested_tokens_total": 29184.0,
+    "lmcache_mp_lookup_hit_tokens_total": 0.0,
+    "lmcache_mp_num_finished_stores_total": 48.0,
+    "lmcache_mp_num_finished_retrieves_total": 0.0,
+    "lmcache_mp_l1_read_chunks_total": 0.0
+   }
+  },
+  "hit": {
+   "vllm": {
+    "vllm:prompt_tokens_total": 29511.0,
+    "vllm:prefix_cache_queries_total": 0.0,
+    "vllm:prefix_cache_hits_total": 0.0,
+    "vllm:external_prefix_cache_queries_total": 29511.0,
+    "vllm:external_prefix_cache_hits_total": 29184.0
+   },
+   "lmcache": {
+    "lmcache_mp_lookup_requested_tokens_total": 29184.0,
+    "lmcache_mp_lookup_hit_tokens_total": 29184.0,
+    "lmcache_mp_num_finished_stores_total": 0.0,
+    "lmcache_mp_num_finished_retrieves_total": 24.0,
+    "lmcache_mp_l1_read_chunks_total": 912.0
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "document_index": 0,
+   "prompt_tokens": 9613,
+   "cold_latency_seconds": 7.6353028610001275,
+   "hit_latency_seconds": 6.54644343200016,
+   "cold_completion_tokens": 400,
+   "hit_completion_tokens": 400,
+   "identical": false,
+   "first_difference_char": 187,
+   "common_prefix_chars": 187,
+   "cold_garbled": [],
+   "hit_garbled": []
+  },
+  {
+   "document_index": 1,
+   "prompt_tokens": 10334,
+   "cold_latency_seconds": 7.71510489100001,
+   "hit_latency_seconds": 6.531122948999837,
+   "cold_completion_tokens": 400,
+   "hit_completion_tokens": 400,
+   "identical": false,
+   "first_difference_char": 171,
+   "common_prefix_chars": 171,
+   "cold_garbled": [],
+   "hit_garbled": []
+  },
+  {
+   "document_index": 2,
+   "prompt_tokens": 9564,
+   "cold_latency_seconds": 7.619990134000545,
+   "hit_latency_seconds": 6.52153417000045,
+   "cold_completion_tokens": 400,
+   "hit_completion_tokens": 400,
+   "identical": false,
+   "first_difference_char": 392,
+   "common_prefix_chars": 392,
+   "cold_garbled": [],
+   "hit_garbled": []
+  }
+ ]
+}

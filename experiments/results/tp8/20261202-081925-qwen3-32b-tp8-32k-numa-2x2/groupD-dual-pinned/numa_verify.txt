@@ -1,0 +1,27 @@
+server_pid=7 use_dual_l1=1 use_pin_threads=1
+numa_alloc_log_matches=2
+numa_maps[numa0] size=150323855360 ptr=0x7a45ec000000 vmas=1 pages_by_node={0: 36700160, 1: 0}
+  7a45ec000000 bind:0 anon=36700160 dirty=36700160 active=0 N0=36700160 kernelpagesize_kB=4
+numa_maps[numa1] size=150323855360 ptr=0x7a22b4000000 vmas=1 pages_by_node={0: 0, 1: 36700160}
+  7a22b4000000 bind:1 anon=36700160 dirty=36700160 active=0 N1=36700160 kernelpagesize_kB=4
+[PASS] Verified 100% NUMA-local dual L1 pools
+pinned_affinity_threads=8
+  thread=affinity-pool-0-0 tid=101 cuda:4 -> NUMA 1 (128 CPUs)
+  thread=affinity-pool-0-1 tid=102 cuda:6 -> NUMA 1 (128 CPUs)
+  thread=affinity-pool-0-2 tid=103 cuda:5 -> NUMA 1 (128 CPUs)
+  thread=affinity-pool-0-3 tid=104 cuda:7 -> NUMA 1 (128 CPUs)
+  thread=affinity-pool-0-4 tid=105 cuda:1 -> NUMA 0 (128 CPUs)
+  thread=affinity-pool-0-5 tid=106 cuda:2 -> NUMA 0 (128 CPUs)
+  thread=affinity-pool-0-6 tid=107 cuda:3 -> NUMA 0 (128 CPUs)
+  thread=affinity-pool-0-7 tid=108 cuda:0 -> NUMA 0 (128 CPUs)
+[PASS] Verified 8 pinned affinity threads (4 N0 + 4 N1)
+assigned_dsa_wqs=8
+  cuda:4 -> wq8.0 (numa=None)
+  cuda:6 -> wq10.0 (numa=None)
+  cuda:5 -> wq12.0 (numa=None)
+  cuda:7 -> wq14.0 (numa=None)
+  cuda:1 -> wq4.0 (numa=None)
+  cuda:2 -> wq2.0 (numa=None)
+  cuda:3 -> wq6.0 (numa=None)
+  cuda:0 -> wq0.0 (numa=None)
+[PASS] Verified deterministic Switch-balanced DSA WQ mapping

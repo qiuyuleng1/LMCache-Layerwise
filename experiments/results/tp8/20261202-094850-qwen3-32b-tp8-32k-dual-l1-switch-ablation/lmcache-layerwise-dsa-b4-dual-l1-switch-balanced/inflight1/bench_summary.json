@@ -1,0 +1,38 @@
+{
+  "config": {
+    "engine_url": "http://127.0.0.1:8171",
+    "model": "Qwen3-32B",
+    "workload": "long-doc-qa",
+    "kv_cache_volume_gb": 192.0,
+    "tokens_per_gb_kvcache": 4096,
+    "seed": 42,
+    "output_dir": "/results/inflight1",
+    "export_csv": true,
+    "export_json": true,
+    "quiet": true,
+    "ignore_eos": false,
+    "warmup_policy": "run"
+  },
+  "results": {
+    "total_requests": 24,
+    "successful_requests": 24,
+    "failed_requests": 0,
+    "elapsed_time": 55.4029534830006,
+    "mean_ttft_ms": 180.2612543106079,
+    "mean_decode_speed": 60.15001229636087,
+    "mean_request_latency_ms": 2308.275212844213,
+    "input_throughput": 13867.961032722687,
+    "output_throughput": 55.448307479538755,
+    "total_input_tokens": 768326,
+    "total_output_tokens": 3072,
+    "p50_ttft_ms": 180.19676208496094,
+    "p90_ttft_ms": 181.77649974822998,
+    "p99_ttft_ms": 182.408549785614,
+    "p50_decode_speed": 60.16686082408829,
+    "p90_decode_speed": 60.195227003883744,
+    "p99_decode_speed": 60.20864227059414,
+    "p50_request_latency_ms": 2307.2593212127686,
+    "p90_request_latency_ms": 2311.5575075149536,
+    "p99_request_latency_ms": 2312.4277925491333
+  }
+}

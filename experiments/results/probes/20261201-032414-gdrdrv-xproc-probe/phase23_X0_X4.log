@@ -1,0 +1,190 @@
+[RESULT] X0-security: passed=True elapsed=4.06s
+{
+  "case_id": "X0-security",
+  "passed": true,
+  "checks": {
+    "gdr_fd_cross_ioctl_eacces": true,
+    "gdr_fd_cross_mmap_eacces": true,
+    "export_fd_ioctl_enotty": true,
+    "export_fd_nonzero_off_einval": true,
+    "export_fd_bad_size_einval": true,
+    "export_fd_private_einval": true,
+    "export_fd_first_mmap_ok": true,
+    "export_fd_second_mmap_ebusy": true
+  },
+  "errnos": {
+    "gdr_ioctl": 13,
+    "gdr_mmap": 13,
+    "exp_ioctl": 25,
+    "bad_off": 22,
+    "bad_size": 22,
+    "private": 22,
+    "first_map": 0,
+    "second_map": 16
+  },
+  "unpin_errno": 0,
+  "proc_after": {
+    "nv_get_pages_refcount": 0,
+    "active_export_count": 0
+  },
+  "elapsed_s": 4.06
+}
+[RESULT] X1-basic-dsa: passed=True elapsed=3.42s
+{
+  "case_id": "X1-basic-dsa",
+  "passed": true,
+  "size_mb": 64,
+  "worker_a": {
+    "ok": true,
+    "pin_export_ms": 0.182,
+    "sync_rc": 0,
+    "memcpy_rc": 0,
+    "h2d_verify_ok": true,
+    "h2d_bad_offset": -1,
+    "unpin_errno": 0
+  },
+  "worker_b": {
+    "ok": true,
+    "mmap_ms": 0.094,
+    "d2h_rc": 0,
+    "d2h_verify_ok": true,
+    "d2h_bad_offset": -1,
+    "d2h_gbps": 33.22,
+    "h2d_rc": 0,
+    "h2d_gbps": 27.1,
+    "unmap_errno": 0
+  },
+  "proc_after": {
+    "nv_get_pages_refcount": 0,
+    "active_export_count": 0
+  },
+  "elapsed_s": 3.42
+}
+[RESULT] X2-ordering: passed=True elapsed=5.87s
+{
+  "case_id": "X2-ordering",
+  "passed": true,
+  "no_flush_100_passed": true,
+  "bar1_read_flush_100_passed": true,
+  "size_mb": 16,
+  "rounds_per_mode": 100,
+  "worker_a": {
+    "ok": true,
+    "sync_rc": 0,
+    "modes": {
+      "no-flush": {
+        "h2d_gpu_kernel_pass": 100,
+        "h2d_gpu_kernel_fail": 0
+      },
+      "bar1-read-flush": {
+        "h2d_gpu_kernel_pass": 100,
+        "h2d_gpu_kernel_fail": 0
+      }
+    }
+  },
+  "worker_b": {
+    "ok": true,
+    "modes": {
+      "no-flush": {
+        "d2h_dsa_pass": 100,
+        "d2h_dsa_fail": 0,
+        "dsa_err_count": 0,
+        "avg_bar1_flush_us": 0.0
+      },
+      "bar1-read-flush": {
+        "d2h_dsa_pass": 100,
+        "d2h_dsa_fail": 0,
+        "dsa_err_count": 0,
+        "avg_bar1_flush_us": 2.4
+      }
+    }
+  },
+  "proc_after": {
+    "nv_get_pages_refcount": 0,
+    "active_export_count": 0
+  },
+  "elapsed_s": 5.87
+}
+[RESULT] X3-multi-mr: passed=True elapsed=3.46s
+{
+  "case_id": "X3-multi-mr",
+  "passed": true,
+  "num_layers": 64,
+  "layer_mb": 4,
+  "worker_a": {
+    "ok": true,
+    "num_layers": 64,
+    "pin_export_all_ms": 61.45,
+    "h2d_gpu_verify_pass": 64
+  },
+  "worker_b": {
+    "ok": true,
+    "num_layers": 64,
+    "mmap_all_ms": 0.6,
+    "d2h_verify_pass": 64,
+    "h2d_dsa_ok": 64
+  },
+  "proc_after": {
+    "nv_get_pages_refcount": 0,
+    "active_export_count": 0
+  },
+  "elapsed_s": 3.46
+}
+[RESULT] X4-normal-exit: passed=True elapsed=7.44s
+{
+  "case_id": "X4-normal-exit",
+  "passed": true,
+  "orders": {
+    "B_first": {
+      "passed": true,
+      "worker_a": {
+        "ok": true,
+        "unpin_errno": 0
+      },
+      "worker_b": {
+        "ok": true,
+        "order": "B_first",
+        "dsa_verify_ok": true,
+        "mid_counts": {
+          "nv_get_pages_refcount": 1,
+          "active_export_count": 0
+        },
+        "unmap_errno": 0
+      },
+      "proc_after": {
+        "nv_get_pages_refcount": 0,
+        "active_export_count": 0
+      },
+      "gpu_after": {
+        "vram_used_mib": 0,
+        "bar1_used_mib": 0
+      }
+    },
+    "A_first": {
+      "passed": true,
+      "worker_a": {
+        "ok": true,
+        "unpin_errno": 0
+      },
+      "worker_b": {
+        "ok": true,
+        "order": "A_first",
+        "dsa_verify_ok": true,
+        "mid_counts": {
+          "nv_get_pages_refcount": 1,
+          "active_export_count": 1
+        },
+        "unmap_errno": 0
+      },
+      "proc_after": {
+        "nv_get_pages_refcount": 0,
+        "active_export_count": 0
+      },
+      "gpu_after": {
+        "vram_used_mib": 0,
+        "bar1_used_mib": 0
+      }
+    }
+  },
+  "elapsed_s": 7.44
+}

@@ -1,0 +1,9 @@
+[2148208.102141] gdrdrv_xproc:gdrdrv_init:loading gdrdrv_xproc version 2.6 built for opensource NVIDIA driver
+[2148208.102146] gdrdrv_xproc:gdrdrv_init:device registered with major number 494
+[2148208.102147] gdrdrv_xproc:gdrdrv_init:dbg traces disabled, info traces disabled
+[2148208.102148] gdrdrv_xproc:gdrdrv_init:Persistent mapping will be used
+[2148224.589228] gdrdrv_xproc:gdrdrv_export_mmap:export mmap requires zero offset, got 0x1
+[2148224.589237] gdrdrv_xproc:gdrdrv_export_mmap:export mmap size 2097152 mismatch mapped_size 4194304
+[2148224.589242] gdrdrv_xproc:gdrdrv_export_mmap:export mmap requires MAP_SHARED
+[2148224.589265] gdrdrv_xproc:gdrdrv_export_mmap:export fd has already been mapped
+[2148290.554942] gdrdrv_xproc:gdrdrv_cleanup:unregistering major number 494

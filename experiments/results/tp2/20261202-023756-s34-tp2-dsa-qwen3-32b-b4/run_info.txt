@@ -1,0 +1,7 @@
+image=qiuyu/vllm-openai-lmcache:v0.33.0-lmcache-f7a4efb-1030-layerwise-f00e7fc-1101-chunkfix
+gpu=6,7 tp=2 model=/media/model-space/Qwen3-32B model_name=Qwen3-32B
+batch_layers=4 dsa_bar1_flush=true dsa_wqs=auto
+l1_size_gb=60 chunk_size=256 max_model_len=18000 gpu_mem_util=0.8
+doc_length=10000 kv_cache_volume_gb=30 inflights=1 4
+SERVER_MODULE_SPEC={"module_path":"lmcache_layerwise.v1.multiprocess.modules.layerwise_transfer","config":{"batch_layers":4,"frames_port":5571,"dsa_enable":true,"gdrdrv_dev":"/dev/gdrdrv_xproc","dsa_wqs":"auto","dsa_bar1_flush":true}}
+KV_TRANSFER_CONFIG={"kv_connector":"LMCacheLayerwiseMPConnector","kv_connector_module_path":"lmcache_layerwise.integration.vllm.lmcache_mp_connector","kv_role":"kv_both","kv_load_failure_policy":"recompute","kv_connector_extra_config":{"lmcache.mp.host":"tcp://127.0.0.1","lmcache.mp.port":5570}}

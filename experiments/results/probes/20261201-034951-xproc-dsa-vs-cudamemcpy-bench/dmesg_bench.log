@@ -1,0 +1,5 @@
+[2149729.418959] gdrdrv_xproc:gdrdrv_init:loading gdrdrv_xproc version 2.6 built for opensource NVIDIA driver
+[2149729.418965] gdrdrv_xproc:gdrdrv_init:device registered with major number 494
+[2149729.418966] gdrdrv_xproc:gdrdrv_init:dbg traces disabled, info traces disabled
+[2149729.418967] gdrdrv_xproc:gdrdrv_init:Persistent mapping will be used
+[2149747.533188] gdrdrv_xproc:gdrdrv_cleanup:unregistering major number 494

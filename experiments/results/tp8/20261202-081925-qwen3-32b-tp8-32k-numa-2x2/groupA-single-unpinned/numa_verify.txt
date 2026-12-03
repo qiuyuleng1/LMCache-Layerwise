@@ -1,0 +1,15 @@
+server_pid=7 use_dual_l1=0 use_pin_threads=0
+single_l1_large_anon_regions=1
+  7c202dffb000 default anon=73400325 dirty=73400325 active=0 N0=8072635 N1=65327690 kernelpagesize_kB=4
+pinned_affinity_threads=0
+[PASS] Verified 0 pinned affinity threads
+assigned_dsa_wqs=8
+  cuda:5 -> wq12.0 (numa=None)
+  cuda:7 -> wq14.0 (numa=None)
+  cuda:4 -> wq8.0 (numa=None)
+  cuda:0 -> wq0.0 (numa=None)
+  cuda:6 -> wq10.0 (numa=None)
+  cuda:2 -> wq2.0 (numa=None)
+  cuda:3 -> wq6.0 (numa=None)
+  cuda:1 -> wq4.0 (numa=None)
+[PASS] Verified deterministic Switch-balanced DSA WQ mapping

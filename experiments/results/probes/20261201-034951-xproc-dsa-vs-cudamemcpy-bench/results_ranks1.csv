@@ -1,0 +1,97 @@
+direction,ranks,total_mib,frag_kib,frag_label,method_key,method_label,xproc_mode,iterations,avg_wall_ms,avg_event_ms,mean_gbps,min_rank_gbps,max_rank_gbps,all_valid
+H2D,1,256,4,4K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,10.87,-1.0,24.7,24.7,24.7,False
+H2D,1,256,4,4K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,10.882,-1.0,24.67,24.67,24.67,False
+H2D,1,256,4,4K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,112.07,112.064,2.4,2.4,2.4,True
+H2D,1,256,4,4K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,111.085,111.078,2.42,2.42,2.42,False
+H2D,1,256,8,8K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.643,-1.0,35.12,35.12,35.12,False
+H2D,1,256,8,8K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.644,-1.0,35.12,35.12,35.12,False
+H2D,1,256,8,8K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,55.732,55.725,4.82,4.82,4.82,True
+H2D,1,256,8,8K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,55.483,55.476,4.84,4.84,4.84,False
+H2D,1,256,16,16K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.075,-1.0,44.18,44.18,44.18,False
+H2D,1,256,16,16K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.12,-1.0,43.86,43.86,43.86,False
+H2D,1,256,16,16K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,31.289,31.281,8.58,8.58,8.58,True
+H2D,1,256,16,16K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,31.182,31.175,8.61,8.61,8.61,False
+H2D,1,256,32,32K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.048,-1.0,44.38,44.38,44.38,False
+H2D,1,256,32,32K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.048,-1.0,44.39,44.39,44.39,False
+H2D,1,256,32,32K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,18.42,18.412,14.57,14.57,14.57,True
+H2D,1,256,32,32K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,18.45,18.442,14.55,14.55,14.55,False
+H2D,1,256,64,64K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.041,-1.0,44.44,44.44,44.44,False
+H2D,1,256,64,64K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.04,-1.0,44.44,44.44,44.44,False
+H2D,1,256,64,64K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,11.793,11.785,22.76,22.76,22.76,True
+H2D,1,256,64,64K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,11.725,11.718,22.89,22.89,22.89,False
+H2D,1,256,128,128K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.04,-1.0,44.44,44.44,44.44,False
+H2D,1,256,128,128K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.043,-1.0,44.42,44.42,44.42,False
+H2D,1,256,128,128K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,8.289,8.281,32.39,32.39,32.39,True
+H2D,1,256,128,128K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,8.198,8.19,32.74,32.74,32.74,False
+H2D,1,256,256,256K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.052,-1.0,44.36,44.36,44.36,False
+H2D,1,256,256,256K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.054,-1.0,44.34,44.34,44.34,False
+H2D,1,256,256,256K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,6.588,6.581,40.74,40.74,40.74,True
+H2D,1,256,256,256K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,6.557,6.55,40.94,40.94,40.94,False
+H2D,1,256,512,512K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.048,-1.0,44.39,44.39,44.39,False
+H2D,1,256,512,512K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.051,-1.0,44.36,44.36,44.36,False
+H2D,1,256,512,512K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,5.727,5.719,46.87,46.87,46.87,True
+H2D,1,256,512,512K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,5.712,5.704,46.99,46.99,46.99,False
+H2D,1,256,1024,1M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.036,-1.0,44.48,44.48,44.48,False
+H2D,1,256,1024,1M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.051,-1.0,44.36,44.36,44.36,False
+H2D,1,256,1024,1M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,5.301,5.294,50.63,50.63,50.63,True
+H2D,1,256,1024,1M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,5.282,5.275,50.82,50.82,50.82,False
+H2D,1,256,2048,2M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.036,-1.0,44.47,44.47,44.47,False
+H2D,1,256,2048,2M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.035,-1.0,44.48,44.48,44.48,False
+H2D,1,256,2048,2M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,5.084,5.077,52.8,52.8,52.8,True
+H2D,1,256,2048,2M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,5.085,5.077,52.79,52.79,52.79,False
+H2D,1,256,4096,4M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.048,-1.0,44.39,44.39,44.39,False
+H2D,1,256,4096,4M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.048,-1.0,44.39,44.39,44.39,False
+H2D,1,256,4096,4M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.976,4.968,53.95,53.95,53.95,True
+H2D,1,256,4096,4M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,4.979,4.971,53.91,53.91,53.91,False
+H2D,1,256,8192,8M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,6.05,-1.0,44.37,44.37,44.37,False
+H2D,1,256,8192,8M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,6.045,-1.0,44.41,44.41,44.41,False
+H2D,1,256,8192,8M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.901,4.893,54.77,54.77,54.77,True
+H2D,1,256,8192,8M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,4.924,4.916,54.51,54.51,54.51,False
+D2H,1,256,4,4K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.579,-1.0,35.42,35.42,35.42,False
+D2H,1,256,4,4K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.585,-1.0,35.39,35.39,35.39,False
+D2H,1,256,4,4K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,97.154,97.148,2.76,2.76,2.76,True
+D2H,1,256,4,4K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,109.214,109.208,2.46,2.46,2.46,False
+D2H,1,256,8,8K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.433,-1.0,36.12,36.12,36.12,False
+D2H,1,256,8,8K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.426,-1.0,36.15,36.15,36.15,False
+D2H,1,256,8,8K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,48.397,48.392,5.55,5.55,5.55,True
+D2H,1,256,8,8K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,54.632,54.624,4.91,4.91,4.91,False
+D2H,1,256,16,16K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.419,-1.0,36.18,36.18,36.18,False
+D2H,1,256,16,16K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.418,-1.0,36.19,36.19,36.19,False
+D2H,1,256,16,16K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,24.189,24.182,11.1,11.1,11.1,True
+D2H,1,256,16,16K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,27.409,27.403,9.79,9.79,9.79,False
+D2H,1,256,32,32K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.417,-1.0,36.19,36.19,36.19,False
+D2H,1,256,32,32K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.415,-1.0,36.2,36.2,36.2,False
+D2H,1,256,32,32K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,12.164,12.157,22.07,22.07,22.07,True
+D2H,1,256,32,32K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,13.714,13.706,19.57,19.57,19.57,False
+D2H,1,256,64,64K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.411,-1.0,36.22,36.22,36.22,False
+D2H,1,256,64,64K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.414,-1.0,36.21,36.21,36.21,False
+D2H,1,256,64,64K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,6.186,6.18,43.39,43.39,43.39,True
+D2H,1,256,64,64K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,7.744,7.736,34.67,34.67,34.67,False
+D2H,1,256,128,128K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.412,-1.0,36.22,36.22,36.22,False
+D2H,1,256,128,128K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.411,-1.0,36.22,36.22,36.22,False
+D2H,1,256,128,128K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,5.256,5.248,51.07,51.07,51.07,True
+D2H,1,256,128,128K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,6.626,6.618,40.51,40.51,40.51,False
+D2H,1,256,256,256K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.468,-1.0,35.94,35.94,35.94,False
+D2H,1,256,256,256K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.472,-1.0,35.92,35.92,35.92,False
+D2H,1,256,256,256K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.956,4.949,54.16,54.16,54.16,True
+D2H,1,256,256,256K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,5.725,5.717,46.89,46.89,46.89,False
+D2H,1,256,512,512K,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.469,-1.0,35.94,35.94,35.94,False
+D2H,1,256,512,512K,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.465,-1.0,35.96,35.96,35.96,False
+D2H,1,256,512,512K,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.823,4.815,55.66,55.66,55.66,True
+D2H,1,256,512,512K,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,5.192,5.184,51.7,51.7,51.7,False
+D2H,1,256,1024,1M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.466,-1.0,35.96,35.96,35.96,False
+D2H,1,256,1024,1M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.466,-1.0,35.95,35.95,35.95,False
+D2H,1,256,1024,1M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.753,4.745,56.48,56.48,56.48,True
+D2H,1,256,1024,1M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,4.936,4.928,54.39,54.39,54.39,False
+D2H,1,256,2048,2M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.47,-1.0,35.93,35.93,35.93,False
+D2H,1,256,2048,2M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.468,-1.0,35.94,35.94,35.94,False
+D2H,1,256,2048,2M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.716,4.709,56.92,56.92,56.92,True
+D2H,1,256,2048,2M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,4.813,4.806,55.77,55.77,55.77,False
+D2H,1,256,4096,4M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.465,-1.0,35.96,35.96,35.96,False
+D2H,1,256,4096,4M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.463,-1.0,35.97,35.97,35.97,False
+D2H,1,256,4096,4M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.699,4.692,57.12,57.12,57.12,True
+D2H,1,256,4096,4M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,4.746,4.739,56.56,56.56,56.56,False
+D2H,1,256,8192,8M,xproc_dsa_scattered,XProc DSA (Scattered),Process A export_fd -> Process B BAR1 (random),5,7.463,-1.0,35.97,35.97,35.97,False
+D2H,1,256,8192,8M,xproc_dsa_contiguous,XProc DSA (Contiguous),Process A export_fd -> Process B BAR1 (linear),5,7.466,-1.0,35.95,35.95,35.95,False
+D2H,1,256,8192,8M,lmcache_kernel_front,LMCache Kernel-Front (4-slot),"Process A live, Process B local 4-slot temp GPU",5,4.692,4.684,57.22,57.22,57.22,True
+D2H,1,256,8192,8M,cuda_scattered_ipc,CUDA Copy (Scattered IPC),Process A cudaIpc -> Process B cudaMemcpyAsync,5,4.714,4.707,56.94,56.94,56.94,False

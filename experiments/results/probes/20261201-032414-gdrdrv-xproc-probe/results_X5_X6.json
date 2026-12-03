@@ -1,0 +1,52 @@
+[
+  {
+    "case_id": "X5-worker-kill9",
+    "passed": true,
+    "a_exitcode": -9,
+    "worker_b": {
+      "status": "done",
+      "iters_before": 14,
+      "iters_after": 22,
+      "dsa_errors": 0,
+      "verify_errors": 0,
+      "counts_while_b_alive_after_a_kill9": {
+        "nv_get_pages_refcount": 1,
+        "active_export_count": 1
+      },
+      "unmap_errno": 0
+    },
+    "proc_after": {
+      "nv_get_pages_refcount": 0,
+      "active_export_count": 0
+    },
+    "gpu_after": {
+      "vram_used_mib": 0,
+      "bar1_used_mib": 0
+    },
+    "elapsed_s": 4.7
+  },
+  {
+    "case_id": "X6-server-kill9",
+    "passed": true,
+    "b_exitcode": -9,
+    "counts_after_b_kill_before_a_unpin": {
+      "nv_get_pages_refcount": 1,
+      "active_export_count": 0
+    },
+    "worker_a": {
+      "ok": true,
+      "still_intact_after_b_kill9": true,
+      "gpu_rewrite_ok_after_b_kill9": true,
+      "unpin_errno": 0
+    },
+    "proc_after": {
+      "nv_get_pages_refcount": 0,
+      "active_export_count": 0
+    },
+    "gpu_after": {
+      "vram_used_mib": 0,
+      "bar1_used_mib": 0
+    },
+    "elapsed_s": 4.11
+  }
+]
