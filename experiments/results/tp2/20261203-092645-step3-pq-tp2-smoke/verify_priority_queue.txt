@@ -1,0 +1,6 @@
+Connector init lines: ['\x1b[32;20m[2026-12-03 09:30:53,679] LMCache INFO:\x1b[0m LMCacheLayerwiseMPConnector initialized with async_load_config=0-3:0,4-6:8,7-:16 (source=lmcache.layerwise.async_load_layers_dynamic_map) \x1b[3m(lmcache_mp_connector.py:140:lmcache_layerwise.integration.vllm.lmcache_mp_connector)\x1b[0m']
+inflight=1: ok=8/8 mean_ttft=87.72ms p50_ttft=87.61ms
+inflight=8: ok=16/16 mean_ttft=410.94ms p50_ttft=411.78ms wave1=449.08ms wave2=372.81ms
+Worker stats by inflight: {1: {'wait_64': 16, 'wait_0': 0, 'stream_waits': 0, 'early_promotes': 0}, 8: {'wait_64': 50, 'wait_0': 2, 'stream_waits': 0, 'early_promotes': 32}}
+Server priority-queue H2D lines: 82, D2H lines: 46
+[PASS] Verified TP=2 Step-3 C++ P0/P1/P2/P3 DsaPriorityQueue end-to-end!

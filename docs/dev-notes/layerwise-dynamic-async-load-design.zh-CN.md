@@ -1,7 +1,7 @@
 # `LMCache-Layerwise` 高并发动态同步 / 异步加载方案设计（双版本对比、三阶段演进与实施进度）
 
 - 创建日期：2026-12-03
-- 最后更新：2026-12-03（**第 1 步 `[DONE]`**、**第 2 步 `[DONE]`** 均已完成代码开发、容器单元测试与 TP=2 真实 Intel DSA 冒烟实测并提交本地 `feat/dsa-kvtransfer-dev` 分支；**第 3 步 `[PENDING]`** 暂未动工）
+- 最后更新：2026-12-03（**第 1 步 `[DONE]`**、**第 2 步 `[DONE]`**、**第 3 步 `[DONE]`** 均已完成代码开发、容器单元测试与 TP=2 真实 Intel DSA 冒烟实测并提交本地 `feat/dsa-kvtransfer-dev` 分支；下一步在 TP=8 32k 并发 `1/8/16/32/48` 上跑三阶段逐步消融实测）
 - 所属任务：`lmcache-investigation-todo.zh-CN.md` 第 13 项（顺序 2）
 - 约束前提：**0 修改 `LMCache` 主干、0 修改 `vLLM 0.33.0`、0 修改 `nvidia.ko` / 原版 `gdrdrv.ko`**；全部代码改动严格限定在 `LMCache-Layerwise` 插件仓库内【用户要求】。
 - 本文目的：完整对比两种设计方案——**版本一（仅按并发数切换同步 / 异步）** 与 **版本二（并发数 + Layer 层维度动态异步早启，对标 `KVShrink` 的 `KVSHRINK_VLLM_KV_ASYNC_LOAD_LAYERS_DYNAMIC_MAP`）**，记录三阶段渐进实施进度、实测验证数据、逐步消融开关与更新后的 Confidence Level。
@@ -204,40 +204,42 @@ stateDiagram-v2
 
 ### 5.1 三阶段全景对比（含实测代码量与更新后 Confidence Level）
 
-| 对比维度 | 第 1 步（版本一：仅按并发切同步/异步，等全 64 层） | 第 2 步（版本二-A：客户端按 Layer 早启，暂不改服务端） | 第 3 步（版本二-B：服务端 C++ 四级优先级 `DsaTaskQueue` `P0/P1/P2/P3`） |
+| 对比维度 | 第 1 步（版本一：仅按并发切同步/异步，等全 64 层） | 第 2 步（版本二-A：客户端按 Layer 早启，暂不改服务端） | 第 3 步（版本二-B：服务端 C++ 四级优先级 `DsaPriorityQueue` `P0/P1/P2/P3`） |
 | --- | --- | --- | --- |
-| 当前状态（2026-12-03） | **`[DONE]`**（已单测 + TP=2 冒烟通过，已提交本地分支） | **`[DONE]`**（已 147 项单测 + TP=2 冒烟含中途取消压测通过，已提交本地分支） | **`[PENDING]`**（暂未动工，待用户确认后再启动） |
-| 实际 / 预估净增量代码量 | 实测：生产 `+346 / -27` 行（2 文件）+ 单测 `+180` 行 + TP=2 冒烟脚本 `351` 行【实测】 | 实测：生产净增 `+924 / -118` 行（5 文件）+ 单测 `+648 / -20` 行 + TP=2 冒烟脚本 `469` 行【实测】 | 预估：C++ `~220` 行 + Python `~280–350` 行 + 单测 `~250` 行【源代码推断】 |
-| 涉及文件 | `lmcache_mp_connector.py`、`vllm_multi_process_adapter.py` | 新增 `async_load_config.py`，修改 `event_pool.py`、`worker_transfer.py`、`vllm_multi_process_adapter.py`、`lmcache_mp_connector.py` | 计划改 `csrc/dsa_xproc_ops.cpp`、`protocol.py`、`dsa_transfer.py`、`layerwise_transfer.py`、`worker_transfer.py`、`lmcache_mp_connector.py`、`vllm_multi_process_adapter.py` |
+| 当前状态（2026-12-03） | **`[DONE]`**（已单测 + TP=2 冒烟通过，已提交本地分支） | **`[DONE]`**（已 147 项单测 + TP=2 冒烟含中途取消压测通过，已提交本地分支） | **`[DONE]`**（已 156 项单测 + 4/4 C++ CPU 单测 + TP=2 冒烟含中途取消压测通过，已提交本地分支） |
+| 实际净增量代码量 | 实测：生产 `+346 / -27` 行（2 文件）+ 单测 `+180` 行 + TP=2 冒烟脚本 `351` 行【实测】 | 实测：生产净增 `+924 / -118` 行（5 文件）+ 单测 `+648 / -20` 行 + TP=2 冒烟脚本 `469` 行【实测】 | 实测：C++ `+478 / -0` 行（1 文件）+ Python `+1,968 / -36` 行（6 文件）+ 单测 `+947 / -1` 行 + TP=2 冒烟脚本 `437` 行【实测】 |
+| 涉及文件 | `lmcache_mp_connector.py`、`vllm_multi_process_adapter.py` | 新增 `async_load_config.py`，修改 `event_pool.py`、`worker_transfer.py`、`vllm_multi_process_adapter.py`、`lmcache_mp_connector.py` | 修改 `csrc/dsa_xproc_ops.cpp`、`protocol.py`、`dsa_transfer.py`、`cache_context.py`、`layerwise_transfer.py`、`worker_transfer.py`、`vllm_multi_process_adapter.py` |
 | 服务端与 `LMCache` 主干改动 | 服务端 0 行，`LMCache` 主干 0 行 | 服务端 0 行，`LMCache` 主干 0 行 | 仅改插件服务端与 C++，`LMCache` 主干 0 行 |
-| 工程正确性 Confidence（原值 → 更新值） | `92%` → **`95%`**（TP=2 真实链路已过，待 TP=8 32k 满压） | `82%` → **`90%`**（147 项单测 + TP=2 真实链路含中途 abort 已过，待 TP=8 32k 满压与 CUDA 路径实测） | `78%` → **`80%`**（客户端挂载点已由第 2 步实测打通，服务端脱离 `super().retrieve()` 锁生命周期与异步 `P3` `STORE` 仍待编码验证） |
-| 实测 / 预期性能效果 | TP=2 实测：`inflight=1` 维持 `88.33 ms`，`inflight=8` 首波簇 `[1,1,1,1,1,1,1,1]` 0 护航阻塞（平均 `515.89 ms` / P50 `443.12 ms`）【实测】 | TP=2 实测：`inflight=1` 维持 `88.44 ms`；`inflight=8` 平均 TTFT 降至 **`458.70 ms`（`-57.19 ms / -11.1%`）**，P50 降至 **`377.87 ms`（`-65.25 ms / -14.7%`）**【实测】 | 完整实现 `P0` 层间交错 + `P1` 逐请求预热合批 + `P2` 待提权 + `P3` 写不挡读；再结合顺序 3（`8 KiB → 16 KiB+` 块合并）目标在 TP=8 32k 全并发 `1/8/16/32/48` 全面超过 `lmcache-perchunk-kernel`【实测推断】 |
+| 工程正确性 Confidence（原值 → 最新值） | `92%` → **`95%`**（TP=2 真实链路已过，待 TP=8 32k 满压） | `82%` → **`90%`**（147 项单测 + TP=2 真实链路含中途 abort 已过，待 TP=8 32k 满压与 CUDA 路径实测） | `78%` → `80%` → **`90%`**（156 项单测 + TP=2 真实链路实测验证 `P1` 预热 / `P0` 交错 / `P3` 写缓存 / 15 ms 强断 0 报错与 0 泄漏，待 TP=8 32k 满压） |
+| TP=2 实测性能效果 | `inflight=1` 维持 `88.33 ms`，`inflight=8` 首波簇 `[1,1,1,1,1,1,1,1]` 0 护航阻塞（平均 `515.89 ms` / P50 `443.12 ms`）【实测】 | `inflight=1` 维持 `88.44 ms`；`inflight=8` 平均 TTFT 降至 `458.70 ms`（`-11.1%` vs 第 1 步），P50 降至 `377.87 ms`（`-14.7%`）【实测】 | `inflight=1` 维持 `87.72 ms`；`inflight=8` 平均 TTFT 降至 **`410.94 ms`（`-20.3%` vs 第 1 步 / `-10.4%` vs 第 2 步）**，第 1 波平均 **`449.08 ms`（`-28.8%` vs 第 1 步 / `-19.9%` vs 第 2 步）**，首波最大尾延迟从 `880.0 ms` 压至 **`582.4 ms`（`-33.8%`）**，首波簇 **`[1, 2, 2, 3]`**【实测】 |
 
-表 5-1 逐列说明：`对比维度` = 当前状态、代码规模、文件范围、正确性信心与性能实测/预期；其余 3 列 = 第 1 步、第 2 步与第 3 步三阶段逐项对照【实测；源代码；源代码推断；实测推断】。
+表 5-1 逐列说明：`对比维度` = 当前状态、代码规模、文件范围、正确性信心与 TP=2 实测性能；其余 3 列 = 第 1 步、第 2 步与第 3 步三阶段逐项对照【实测；源代码】。
 
-### 5.2 第 1 步与第 2 步实测验证记录与单变量消融开关（2026-12-03）
+### 5.2 第 1 步、第 2 步与第 3 步实测验证记录与单变量消融开关（2026-12-03）
 
 #### （1）同一套代码 4 档逐步消融开关（无需切分支）【源代码】
 
-完成第 2 步后（以及未来完成第 3 步后），同一套代码均通过运行时配置开关独立复现各阶段行为：
-- **档位 0（原版全同步基线）**：客户端 `lmcache.layerwise.async_load_threshold=-1`（或 `lmcache.layerwise.async_load_layers_dynamic_map="0-:0"`）+ 服务端 `dsa_priority_queue=false`（第 3 步新增开关）；
+全部三阶段完成后，同一套代码通过运行时配置开关即可独立复现各阶段行为：
+- **档位 0（原版全同步基线）**：客户端 `lmcache.layerwise.async_load_threshold=-1`（或 `lmcache.layerwise.async_load_layers_dynamic_map="0-:0"`）+ 服务端 `dsa_priority_queue=false`；
 - **档位 1（独立跑第 1 步：仅并发切同步/异步、等全 64 层）**：客户端 `lmcache.layerwise.async_load_threshold=3`（等价 `0-3:0,4-:-1`）+ 服务端 `dsa_priority_queue=false`；
 - **档位 2（跑第 1 步 + 第 2 步：客户端按层早启 + 服务端单条 FIFO）**：客户端 `lmcache.layerwise.async_load_layers_dynamic_map="0-3:0,4-6:8,7-:16"` + 服务端 `dsa_priority_queue=false`；
-- **档位 3（未来完整第 1+2+3 步）**：客户端 `lmcache.layerwise.async_load_layers_dynamic_map="0-3:0,4-6:8,7-:16"` + 服务端 `dsa_priority_queue=true`。
+- **档位 3（跑完整第 1+2+3 步：客户端按层早启 + 服务端 C++ 四级优先级队列）**：客户端 `lmcache.layerwise.async_load_layers_dynamic_map="0-3:0,4-6:8,7-:16"` + 服务端 `dsa_priority_queue=true`。
 
-#### （2）第 1 步 vs 第 2 步 TP=2 真实 Intel DSA 冒烟对比【实测】
+#### （2）第 1 步 vs 第 2 步 vs 第 3 步 TP=2 真实 Intel DSA 冒烟对比【实测】
 
-- **测试条件**：`Qwen3-32B`、TP=2（GPU 0 + GPU 1）、`vLLM 0.33.0`（`--no-enable-prefix-caching`，`max-model-len=18000`）+ `lmcache server`（Intel DSA + `gdrdrv_xproc`，`batch_layers=4`，`dsa_pin_affinity_threads=false`，单条原版 `AffinityThreadPool` FIFO）；`lmcache bench engine` `long-doc-qa`、`doc_length=10000`、`kv_cache_volume=20 GB`、`seed=42`。
-- **单元测试**：第 1 步完成时非 GPU 单测 `123/123` 通过；第 2 步新增 `test_async_load_config.py` 并扩充适配器/连接器/传输未来单测后，容器内非 GPU 单测 **`147/147` 通过**【实测】。
+- **测试条件**：`Qwen3-32B`、TP=2（GPU 0 + GPU 1）、`vLLM 0.33.0`（`--no-enable-prefix-caching`，`max-model-len=18000`）+ `lmcache server`（Intel DSA + `gdrdrv_xproc`，`batch_layers=4`，`dsa_pin_affinity_threads=false`）；`lmcache bench engine` `long-doc-qa`、`doc_length=10000`、`kv_cache_volume=20 GB`、`seed=42`。
+- **单元测试**：第 1 步 `123/123` 通过；第 2 步 `147/147` 通过；第 3 步新增 `test_dsa_priority_queue.py` 后，容器内非 GPU 单测 **`156/156` 通过** + `test_dsa_xproc_unit.py --mode cpu-only` **`4/4` 通过**【实测】。
 
-| 阶段 | 客户端配置 | 并发数（在途请求数） | 请求数（成功/总数） | 全部平均 TTFT（ms） | 全部 P50 TTFT（ms） | 第 1 波（前 8 条）平均 TTFT（ms） | 第 2 波（后 8 条）平均 TTFT（ms） | 正确性与退出检查 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 第 1 步 | `async_load_threshold=3`（等价 `0-3:0,4-:-1`） | 1 | 8/8 | 88.33 | 88.28 | 88.33 | — | `client_check` 0 乱码、100% 命中、`0` stream waits、`gdrdrv_xproc` refcount=0 |
-| 第 2 步 | `async_load_layers_dynamic_map="0-3:0,4-6:8,7-:16"` | 1 | 8/8 | 88.44 | 88.44 | 88.44 | — | `client_check` 0 乱码、100% 命中、`0` stream waits、`gdrdrv_xproc` refcount=0 |
-| 第 1 步 | `async_load_threshold=3`（等价 `0-3:0,4-:-1`） | 8 | 16/16 | 515.89 | 443.12 | 630.76 | 401.02 | 第 1 波簇 `[1,1,1,1,1,1,1,1]`、`async_0=30`、0 报错 |
-| 第 2 步 | `async_load_layers_dynamic_map="0-3:0,4-6:8,7-:16"` | 8 | 16/16 | **458.70**（`-11.1%`） | **377.87**（`-14.7%`） | **560.73**（`-11.1%`） | **356.67**（`-11.1%`） | 第 1 波簇 `[1,1,1,1,1,1,1,1]`、`early_promotes=28`、中途 4/8 并发强断压测 0 报错 |
+| 阶段 | 客户端配置 | 服务端 `dsa_priority_queue` | 并发数（在途请求数） | 请求数（成功/总数） | 全部平均 TTFT（ms） | 全部 P50 TTFT（ms） | 第 1 波（前 8 条）平均 TTFT（ms） | 第 1 波最大 TTFT（ms） | 第 2 波（后 8 条）平均 TTFT（ms） | 第 1 波首 token 簇 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 第 1 步 | `async_load_threshold=3`（`0-3:0,4-:-1`） | `false` | 1 | 8/8 | 88.33 | 88.28 | 88.33 | 89.4 | — | — |
+| 第 2 步 | `0-3:0,4-6:8,7-:16` | `false` | 1 | 8/8 | 88.44 | 88.44 | 88.44 | 89.0 | — | — |
+| 第 3 步 | `0-3:0,4-6:8,7-:16` | `true` | 1 | 8/8 | **87.72** | **87.61** | **87.72** | 88.5 | — | — |
+| 第 1 步 | `async_load_threshold=3`（`0-3:0,4-:-1`） | `false` | 8 | 16/16 | 515.89 | 443.12 | 630.76 | 957.0 | 401.02 | `[1,1,1,1,1,1,1,1]` |
+| 第 2 步 | `0-3:0,4-6:8,7-:16` | `false` | 8 | 16/16 | 458.70（`-11.1%`） | **377.87**（`-14.7%`） | 560.73（`-11.1%`） | 880.0 | **356.67**（`-11.1%`） | `[1,1,1,1,1,1,1,1]` |
+| 第 3 步 | `0-3:0,4-6:8,7-:16` | `true` | 8 | 16/16 | **410.94**（`-20.3%`） | 411.78（`-7.1%`） | **449.08**（`-28.8%`） | **582.4**（`-39.1%`） | 372.81（`-7.0%`） | **`[1, 2, 2, 3]`** |
 
-表 5-2 逐列说明：`阶段` = 第 1 步（等全 64 层）或第 2 步（客户端按层早启）；`客户端配置` = `vLLM` `kv_connector_extra_config` 配置；`并发数（在途请求数）` = `--ldqa-num-inflight-requests`；`请求数（成功/总数）` = `bench_results.csv` 样本数；`全部平均 TTFT（ms）` / `全部 P50 TTFT（ms）` = 全部成功请求首 token 延迟均值与中位数；`第 1 波（前 8 条）平均 TTFT（ms）` / `第 2 波（后 8 条）平均 TTFT（ms）` = `inflight=8` 前 8 条与后 8 条均值（`inflight=1` 仅 8 条，第 2 波记 `—`）；`正确性与退出检查` = 对应冒烟目录实测核验结论【实测】。
+表 5-2 逐列说明：`阶段` = 第 1 / 2 / 3 步；`客户端配置` = `vLLM` `kv_connector_extra_config` 配置；`服务端 dsa_priority_queue` = 服务端四级优先级队列开关；`并发数（在途请求数）` = `--ldqa-num-inflight-requests`；`请求数（成功/总数）` = `bench_results.csv` 样本数；`全部平均 TTFT（ms）` / `全部 P50 TTFT（ms）` = 全组成功请求均值与中位数（括号内为相对第 1 步降幅）；`第 1 波（前 8 条）平均 TTFT（ms）` / `第 1 波最大 TTFT（ms）` = 首批 8 条请求均值与最大值；`第 2 波（后 8 条）平均 TTFT（ms）` = `inflight=8` 后 8 条请求均值；`第 1 波首 token 簇` = 按首 token 到达间隔 `<= 15 ms` 聚类的每簇请求数。三组运行均通过 `client_check.py`（0 乱码、100% 命中）、`0` CUDA stream wait、`gdrdrv_xproc` refcount=0 清理，第 2 步与第 3 步另通过 8 并发（4 条 15 ms 强断）中途取消压测【实测】。
 
 ```text
 第 1 步 TP=2 冒烟结果目录（本地与仓库镜像）:
@@ -246,18 +248,21 @@ stateDiagram-v2
 第 2 步 TP=2 冒烟结果目录（本地与仓库镜像）:
   /home/pese/qiuyu/lmcache-upstream/layerwise-image/results/20261203-083600-step2-early-promote-tp2-smoke
   /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise/experiments/results/tp2/20261203-083600-step2-early-promote-tp2-smoke
+第 3 步 TP=2 冒烟结果目录（本地与仓库镜像）:
+  /home/pese/qiuyu/lmcache-upstream/layerwise-image/results/20261203-092645-step3-pq-tp2-smoke
+  /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise/experiments/results/tp2/20261203-092645-step3-pq-tp2-smoke
 ```
 
-#### （3）更新后的 Confidence Level 拆解（2026-12-03）
+#### （3）更新后的 Confidence Level 拆解（2026-12-03，第 3 步 TP=2 冒烟后）
 
 | 评估对象 | 之前预估 | 当前更新 | 上调依据（已实证消除的风险） | 剩余未验证风险敞口 |
 | --- | --- | --- | --- | --- |
-| 第 1 步工程正确性 | 92% | **95%** | 单测全过 + TP=2 实测 0 报错/0 乱码 + 护航阻塞消除 | 仅余 TP=8 32k 并发 `16 / 32 / 48` 长时间压测未跑 |
-| 第 2 步工程正确性 | 82% | **90%** | 147 项单测 + TP=2 实测验证了 `vLLM 0.33.0` 异步调度早启激活时序、客户端中途 15 ms 强断延迟释放块保护、`finished_sending` 与 `finished_recving` 互斥不崩溃，且已实测拿到 `-11.1%` 平均 TTFT 收益 | ① 未在 TP=8 32k 并发 `16 / 32 / 48` 跑长压测（含多轮抢占 preemption 与高负载 ZMQ PUB 帧丢包检验）；② 关闭 Intel DSA 回退 CUDA `EventPool.query()` 路径仅过单测未跑真 GPU |
-| 第 3 步工程正确性 | 78% | **80%** | 第 2 步已打通客户端 `scheduled_req_ids`、`activate_promoted_requests` 唯一提权挂载点与 `async_load_layers` 透传，降低客户端-服务端协议对接风险 | 尚未写代码：① 服务端脱离 `super().retrieve()` 接管 L1 读写锁在超时/断连下的 100% 防泄漏；② 异步 `P3` `STORE` 完成帧 + `query_call_status` 丢帧兜底与 `vLLM` 块释放协同；③ TP=8 下 C++ `DsaTaskQueue` 锁竞争与实测吞吐收益 |
-| 终极性能目标（TP=8 32k 全并发 `1/8/16/32/48` 超过 `lmcache-perchunk-kernel`） | — | **仅顺序 2 约 75%；叠加顺序 3 块合并约 85%** | 第 2 步在单条 FIFO 下已实测 `-11.1%` 平均 TTFT / `-14.7%` P50 TTFT，验证按层早启重叠收益真实有效 | Xeon 6767P I/O Die 1 的 `8 KiB` 硬件 H2D 带宽悬崖（`~68–70 ms`/请求）仍需顺序 3（`8 KiB → 16 KiB+` Intel DSA 块合并）在软件层绕过，需 TP=8 实测拍板【实测推断】 |
+| 第 1 步工程正确性 | 95% | **95%** | 单测全过 + TP=2 实测 0 报错/0 乱码 + 护航阻塞消除 | 仅余 TP=8 32k 并发 `16 / 32 / 48` 满压待跑 |
+| 第 2 步工程正确性 | 90% | **90%** | 147 项单测 + TP=2 实测验证早启激活、15 ms 强断延迟放块、`-11.1%` 平均 TTFT 收益 | ① TP=8 32k 并发 `16 / 32 / 48` 长压测未跑；② 关闭 Intel DSA 回退 CUDA `EventPool.query()` 路径仅过单测 |
+| 第 3 步工程正确性 | 80% | **90%** | 156 项单测 + 4/4 C++ CPU 自测 + TP=2 真实 Intel DSA 冒烟通过：实证服务端接管 L1 读锁/写提交零泄漏、非阻塞 `P3` `STORE` 正常（46 次 D2H）、`P1` 逐请求预热 + `P0` 精确层间交错生效、15 ms 中途强断 0 报错、`gdrdrv_xproc` refcount=0 卸载、且 `inflight=8` 平均 TTFT 较第 2 步再降 `-10.4%`、第 1 波最大尾延迟骤降 `-33.8%` | ① TP=8 32k 8 卡并发 `16 / 32 / 48` 下 8 条 C++ `DsaPriorityQueue` + 8 条通知线程 + `AffinityThreadPool` 满压稳定性与高负载 ZMQ PUB 丢帧兜底尚未实跑；② TP=2 第 1 波开头观测到约 `100 ms` 帧空档（第 2 步与第 3 步均有），原因暂未定位；③ `dsa_h2d_crossover_kb > 0` 回退 CUDA 路径仅过单测 |
+| 终极性能目标（TP=8 32k 全并发 `1/8/16/32/48` 超过 `lmcache-perchunk-kernel`） | 仅顺序 2 约 75%；叠加顺序 3 约 85% | **仅顺序 2 约 78%；叠加顺序 3 块合并约 88%** | 第 3 步在 TP=2 `inflight=8` 上把首波平均 TTFT 压低 `-28.8%`、首波最大尾延迟从 `957 ms` 压至 `582 ms`，证明 `P1` 预热合批 + `P0` 层间交错收益显著 | Xeon 6767P I/O Die 1 的 `8 KiB` 硬件 H2D 带宽悬崖（`~68–70 ms`/请求）仍需顺序 3（`8 KiB → 16 KiB+` Intel DSA 块合并）在软件层绕过，先以即将启动的 TP=8 32k 三阶段消融实测为准【实测推断】 |
 
-表 5-3 逐列说明：`评估对象` = 各阶段工程正确性或终极性能目标；`之前预估` = 设计初稿给出的置信度；`当前更新` = 结合第 1 步与第 2 步实测证据后的最新置信度；`上调依据（已实证消除的风险）` = 推动置信度上调的实测事实；`剩余未验证风险敞口` = 距离 100% 仍需后续实测或代码实现验证的具体不确定项【实测；源代码；实测推断】。
+表 5-3 逐列说明：`评估对象` = 各阶段工程正确性或终极性能目标；`之前预估` = 第 2 步完成后的置信度；`当前更新` = 结合第 3 步 156 项单测与 TP=2 真实冒烟后的最新置信度；`上调依据（已实证消除的风险）` = 推动置信度上调的实测事实；`剩余未验证风险敞口` = 距离 100% 仍需后续 TP=8 实测或专项验证的具体项【实测；源代码；实测推断】。
 
 ---
 
