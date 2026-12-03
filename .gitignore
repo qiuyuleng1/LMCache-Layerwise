@@ -3,3 +3,11 @@ __pycache__/
 build/
 dist/
 *.so
+.pytest_cache/
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order
