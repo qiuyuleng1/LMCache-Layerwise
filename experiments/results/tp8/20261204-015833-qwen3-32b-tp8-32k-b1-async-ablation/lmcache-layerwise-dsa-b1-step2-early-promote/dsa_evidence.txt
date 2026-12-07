@@ -1,0 +1,42 @@
+=== Connector async config ===
+[32;20m[2026-12-04 02:18:58,766] LMCache INFO:[0m LMCacheLayerwiseMPConnector initialized with async_load_config=0-3:0,4-6:8,7-:16 (source=lmcache.layerwise.async_load_layers_dynamic_map) [3m(lmcache_mp_connector.py:140:lmcache_layerwise.integration.vllm.lmcache_mp_connector)[0m
+=== Assigned DSA WQs ===
+[32;20m[2026-12-04 02:16:59,585] LMCache INFO:[0m Assigned DSA WQ wq2.0 to cuda:1 (numa=0) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:16:59,715] LMCache INFO:[0m Assigned DSA WQ wq8.0 to cuda:4 (numa=1) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:16:59,715] LMCache INFO:[0m Assigned DSA WQ wq12.0 to cuda:6 (numa=1) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:16:59,968] LMCache INFO:[0m Assigned DSA WQ wq14.0 to cuda:7 (numa=1) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:16:59,968] LMCache INFO:[0m Assigned DSA WQ wq4.0 to cuda:2 (numa=0) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:16:59,969] LMCache INFO:[0m Assigned DSA WQ wq10.0 to cuda:5 (numa=1) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:17:00,035] LMCache INFO:[0m Assigned DSA WQ wq6.0 to cuda:3 (numa=0) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+[32;20m[2026-12-04 02:17:00,036] LMCache INFO:[0m Assigned DSA WQ wq0.0 to cuda:0 (numa=0) [3m(dsa_wq_manager.py:518:lmcache_layerwise.v1.multiprocess.dsa_wq_manager)[0m
+=== DSA BAR1 attachment ===
+[32;20m[2026-12-04 02:16:59,585] LMCache INFO:[0m Attached DSA BAR1 backend for instance 1927950556232611339 (cuda:1, wq=wq2.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:16:59,715] LMCache INFO:[0m Attached DSA BAR1 backend for instance 2736404614039305170 (cuda:4, wq=wq8.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:16:59,716] LMCache INFO:[0m Attached DSA BAR1 backend for instance 1539403451116149210 (cuda:6, wq=wq12.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:16:59,968] LMCache INFO:[0m Attached DSA BAR1 backend for instance 1457750424067724462 (cuda:7, wq=wq14.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:16:59,969] LMCache INFO:[0m Attached DSA BAR1 backend for instance 2113680655676901104 (cuda:2, wq=wq4.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:16:59,969] LMCache INFO:[0m Attached DSA BAR1 backend for instance 3963360946988284362 (cuda:5, wq=wq10.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:17:00,036] LMCache INFO:[0m Attached DSA BAR1 backend for instance 1209715000772875074 (cuda:3, wq=wq6.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:17:00,036] LMCache INFO:[0m Attached DSA BAR1 backend for instance 1622963659966567408 (cuda:0, wq=wq0.0, 1 alloc(s), 64 layer(s), pin_affinity_threads=False, priority_queue=False) [3m(dsa_transfer.py:819:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+=== First Intel DSA D2H / H2D ===
+[32;20m[2026-12-04 02:19:09,067] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:0 via wq0.0: 32 chunk(s), 32768 desc(s), sync=902.17 ms, dsa=30.65 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,067] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:7 via wq14.0: 32 chunk(s), 32768 desc(s), sync=903.73 ms, dsa=30.97 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,067] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:5 via wq10.0: 32 chunk(s), 32768 desc(s), sync=904.63 ms, dsa=31.08 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,067] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:3 via wq6.0: 32 chunk(s), 32768 desc(s), sync=907.06 ms, dsa=30.96 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,067] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:4 via wq8.0: 32 chunk(s), 32768 desc(s), sync=909.68 ms, dsa=31.13 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,068] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:2 via wq4.0: 32 chunk(s), 32768 desc(s), sync=901.34 ms, dsa=30.98 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,068] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:6 via wq12.0: 32 chunk(s), 32768 desc(s), sync=906.04 ms, dsa=31.22 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:19:09,068] LMCache INFO:[0m First Intel DSA D2H store completed on cuda:1 via wq2.0: 32 chunk(s), 32768 desc(s), sync=903.07 ms, dsa=31.16 ms [3m(dsa_transfer.py:1277:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,670] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:0 via wq0.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=59.55 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,671] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:4 via wq8.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=57.36 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,671] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:1 via wq2.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=60.11 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,672] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:5 via wq10.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=57.69 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,692] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:3 via wq6.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.04 ms, dsa=78.83 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,692] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:7 via wq14.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=74.23 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,692] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:6 via wq12.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=75.27 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+[32;20m[2026-12-04 02:20:49,693] LMCache INFO:[0m First Intel DSA H2D layerwise retrieve completed on cuda:2 via wq4.0: 124 chunk(s), 64 batch(es), 126976 desc(s), sync=0.03 ms, dsa=79.54 ms, flush=True [3m(dsa_transfer.py:1351:lmcache_layerwise.v1.multiprocess.dsa_transfer)[0m
+=== layerwise-dsa counts ===
+D2H lines: 960
+H2D lines: 3072
+=== FATAL / Traceback / AssertionError check ===
+(none)

@@ -1,0 +1,15 @@
+server_pid=8
+numa_maps[numa0] size=150323855360 ptr=0x730e2c000000 pages_by_node={0: 36700160, 1: 0}
+numa_maps[numa1] size=150323855360 ptr=0x72eaf4000000 pages_by_node={0: 0, 1: 36700160}
+[PASS] Verified 100% NUMA-local dual L1 pools
+  cuda:7 -> wq14.0 (numa=1)
+  cuda:0 -> wq0.0 (numa=0)
+  cuda:6 -> wq12.0 (numa=1)
+  cuda:5 -> wq10.0 (numa=1)
+  cuda:4 -> wq8.0 (numa=1)
+  cuda:2 -> wq4.0 (numa=0)
+  cuda:1 -> wq2.0 (numa=0)
+  cuda:3 -> wq6.0 (numa=0)
+[PASS] Verified expected NUMA-ordered switch-paired DSA WQ mapping
+[PASS] Verified 8/8 ranks attached with priority_queue=True
+[PASS] Verified vLLM connector async_load_config=0-3:0,4-6:8,7-:16

@@ -1,8 +1,8 @@
 # `LMCache-Layerwise` 高并发动态同步 / 异步加载方案设计（双版本对比、三阶段演进与实施进度）
 
 - 创建日期：2026-12-03
-- 最后更新：2026-12-03（**第 1 步 `[DONE]`**、**第 2 步 `[DONE]`**、**第 3 步 `[DONE]`** 均已完成代码开发、容器单元测试与 TP=2 真实 Intel DSA 冒烟实测并提交本地 `feat/dsa-kvtransfer-dev` 分支；下一步在 TP=8 32k 并发 `1/8/16/32/48` 上跑三阶段逐步消融实测）
-- 所属任务：`lmcache-investigation-todo.zh-CN.md` 第 13 项（顺序 2）
+- 最后更新：2026-12-04（**第 1 步 `[DONE]`**、**第 2 步 `[DONE]`**、**第 3 步 `[DONE]`** 均已完成代码开发、156 项容器单元测试、TP=2 真实冒烟，以及 **TP=8 32k `batch_layers=4` 与 `batch_layers=1` 两套完整五档并发逐步消融实测**；全部代码、脚本与结构化结果已提交至本地 `feat/dsa-kvtransfer-dev` 分支）
+- 所属任务：`lmcache-investigation-todo.zh-CN.md` 第 13 项（顺序 2，**`[DONE]`**）
 - 约束前提：**0 修改 `LMCache` 主干、0 修改 `vLLM 0.33.0`、0 修改 `nvidia.ko` / 原版 `gdrdrv.ko`**；全部代码改动严格限定在 `LMCache-Layerwise` 插件仓库内【用户要求】。
 - 本文目的：完整对比两种设计方案——**版本一（仅按并发数切换同步 / 异步）** 与 **版本二（并发数 + Layer 层维度动态异步早启，对标 `KVShrink` 的 `KVSHRINK_VLLM_KV_ASYNC_LOAD_LAYERS_DYNAMIC_MAP`）**，记录三阶段渐进实施进度、实测验证数据、逐步消融开关与更新后的 Confidence Level。
 
@@ -253,16 +253,45 @@ stateDiagram-v2
   /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise/experiments/results/tp2/20261203-092645-step3-pq-tp2-smoke
 ```
 
-#### （3）更新后的 Confidence Level 拆解（2026-12-03，第 3 步 TP=2 冒烟后）
+#### （3）TP=8 32k 五档并发三阶段逐步消融实测（2026-12-03 / 2026-12-04，`batch_layers=4` 与 `batch_layers=1`）【实测】
 
-| 评估对象 | 之前预估 | 当前更新 | 上调依据（已实证消除的风险） | 剩余未验证风险敞口 |
+- **测试条件**：`h8263-6000d`（8× RTX 6000D），`Qwen3-32B`，TP=8，`vLLM 0.33.0`（`--no-enable-prefix-caching`，`max-model-len=36000`，`gpu-memory-utilization=0.9`），`lmcache server` 双 NUMA L1 池各 `140 GB`、`chunk_size=256`、`dsa_pin_affinity_threads=false`、`switch-paired` WQ 映射（`0:wq0.0,1:wq2.0,2:wq4.0,3:wq6.0,4:wq8.0,5:wq10.0,6:wq12.0,7:wq14.0`）；压测 `lmcache bench engine` `long-doc-qa`、`doc_length=32000`、`kv_cache_volume=192 GB`、`seed=42`。
+- **正确性与健康检查**：`batch_layers=4` 与 `batch_layers=1` 全部 6 组运行（共 `1,728/1,728` 条压测请求）100% 成功，`vllm.log` 与 `lmcache_server.log` 均为 `0` 条 `ERROR` / `Traceback` / `AssertionError` / `FATAL`，CUDA stream wait 全程为 `0`，双 NUMA L1 池 100% 本地页，`client_check.py` 0 乱码 100% 命中，退出后 `gdrdrv_xproc` `nv_get_pages_refcount=0`、`active_export_count=0`。
+
+*8× RTX 6000D（h8263-6000d），Qwen3-32B，TP=8，输入长度 32,000 token（long-doc-qa，seed=42）*
+
+| 配置名称 | 并发 1（24 个命中请求）平均 / P50（ms） | 并发 8（48 个命中请求）平均 / P50（ms） | 并发 16（48 个命中请求）平均 / P50（ms） | 并发 32（72 个命中请求）平均 / P50（ms） | 并发 48（96 个命中请求）平均 / P50（ms） |
+| --- | --- | --- | --- | --- | --- |
+| lmcache-perchunk-kernel | 217.15 / 215.66 | 578.92 / 550.41 | 921.92 / 897.80 | 1421.96 / 1078.71 | 1994.80 / 1436.67 |
+| kvshrink-nozip-dsa | 184.48 / 181.46 (-15.0%) | 469.41 / 443.90 (-18.9%) | 886.40 / 644.49 (-3.9%) | 1565.83 / 1049.66 (+10.1%) | 2311.83 / 1589.53 (+15.9%) |
+| lmcache-layerwise-dsa-b4-dual-l1-switch-paired | 179.46 / 179.31 (-17.4%) | 508.33 / 537.69 (-12.2%) | 1148.18 / 1353.65 (+24.5%) | 1693.98 / 1553.04 (+19.1%) | 2824.46 / 3059.79 (+41.6%) |
+| lmcache-layerwise-dsa-b4-step1-wait-all | 185.32 / 182.50 (-14.7%) | 509.53 / 464.55 (-12.0%) | 725.68 / 592.30 (-21.3%) | 1375.82 / 978.55 (-3.2%) | 2050.59 / 1392.15 (+2.8%) |
+| lmcache-layerwise-dsa-b4-step2-early-promote | 182.24 / 182.27 (-16.1%) | 440.88 / 438.04 (-23.8%) | **651.07** / 452.85 (-29.4%) | **1306.00** / 911.14 (-8.2%) | 1952.74 / 1282.36 (-2.1%) |
+| lmcache-layerwise-dsa-b4-step3-priority-queue | 183.10 / 175.78 (-15.7%) | 440.44 / 460.94 (-23.9%) | 739.06 / 724.59 (-19.8%) | 1322.77 / 1343.28 (-7.0%) | **1721.56** / 1616.33 (-13.7%) |
+| lmcache-layerwise-dsa-b1-step1-wait-all | **178.56** / 175.52 (-17.8%) | 540.51 / 528.53 (-6.6%) | 877.87 / 769.65 (-4.8%) | 1486.09 / 977.09 (+4.5%) | 2312.68 / 1441.71 (+15.9%) |
+| lmcache-layerwise-dsa-b1-step2-early-promote | 178.97 / 177.10 (-17.6%) | **422.58** / 354.79 (-27.0%) | 703.56 / 468.11 (-23.7%) | 1392.27 / 780.89 (-2.1%) | 2213.01 / 1364.93 (+10.9%) |
+| lmcache-layerwise-dsa-b1-step3-priority-queue | 182.04 / 173.82 (-16.2%) | 449.23 / 446.28 (-22.4%) | 801.03 / 721.89 (-13.1%) | 1547.36 / 1807.01 (+8.8%) | 1916.19 / 1605.05 (-3.9%) |
+
+表 5-3 逐列说明：`配置名称` = 完整系统配置名；`并发 1（24 个命中请求）平均 / P50（ms）` 至 `并发 48（96 个命中请求）平均 / P50（ms）` = 各并发档位全部成功请求首 token 延迟算术均值 / 中位数（单位毫秒，括号内为平均 TTFT 相对 `lmcache-perchunk-kernel` 的变化幅度，每列平均 TTFT 最快值加粗）。`lmcache-layerwise-dsa-b4-step3-priority-queue` 另在全部 5 档并发的 P95 尾延迟（`179.89 / 622.84 / 1300.55 / 2400.48 / 3389.52 ms`，比 `lmcache-perchunk-kernel` 快 `-17.1%` 至 `-42.7%`）、输出吞吐（并发 48 达 `578.7 tok/s`，比 `lmcache-perchunk-kernel` 高 `+12.1%`）与平均端到端延迟上全面居首【实测】。
+
+```text
+TP=8 32k 三阶段消融结果目录（本地与仓库镜像）:
+  /home/pese/qiuyu/lmcache-upstream/layerwise-image/bench-results/20261203-095330-qwen3-32b-tp8-32k-async-ablation
+  /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise/experiments/results/tp8/20261203-095330-qwen3-32b-tp8-32k-async-ablation
+  /home/pese/qiuyu/lmcache-upstream/layerwise-image/bench-results/20261204-015833-qwen3-32b-tp8-32k-b1-async-ablation
+  /home/pese/qiuyu/lmcache-upstream/LMCache-Layerwise/experiments/results/tp8/20261204-015833-qwen3-32b-tp8-32k-b1-async-ablation
+```
+
+#### （4）最终 Confidence Level 拆解（2026-12-04，TP=8 32k `b4` + `b1` 实测收口后）
+
+| 评估对象 | TP=2 后预估 | 当前更新 | 上调依据（已实证消除的风险） | 剩余未验证风险敞口 |
 | --- | --- | --- | --- | --- |
-| 第 1 步工程正确性 | 95% | **95%** | 单测全过 + TP=2 实测 0 报错/0 乱码 + 护航阻塞消除 | 仅余 TP=8 32k 并发 `16 / 32 / 48` 满压待跑 |
-| 第 2 步工程正确性 | 90% | **90%** | 147 项单测 + TP=2 实测验证早启激活、15 ms 强断延迟放块、`-11.1%` 平均 TTFT 收益 | ① TP=8 32k 并发 `16 / 32 / 48` 长压测未跑；② 关闭 Intel DSA 回退 CUDA `EventPool.query()` 路径仅过单测 |
-| 第 3 步工程正确性 | 80% | **90%** | 156 项单测 + 4/4 C++ CPU 自测 + TP=2 真实 Intel DSA 冒烟通过：实证服务端接管 L1 读锁/写提交零泄漏、非阻塞 `P3` `STORE` 正常（46 次 D2H）、`P1` 逐请求预热 + `P0` 精确层间交错生效、15 ms 中途强断 0 报错、`gdrdrv_xproc` refcount=0 卸载、且 `inflight=8` 平均 TTFT 较第 2 步再降 `-10.4%`、第 1 波最大尾延迟骤降 `-33.8%` | ① TP=8 32k 8 卡并发 `16 / 32 / 48` 下 8 条 C++ `DsaPriorityQueue` + 8 条通知线程 + `AffinityThreadPool` 满压稳定性与高负载 ZMQ PUB 丢帧兜底尚未实跑；② TP=2 第 1 波开头观测到约 `100 ms` 帧空档（第 2 步与第 3 步均有），原因暂未定位；③ `dsa_h2d_crossover_kb > 0` 回退 CUDA 路径仅过单测 |
-| 终极性能目标（TP=8 32k 全并发 `1/8/16/32/48` 超过 `lmcache-perchunk-kernel`） | 仅顺序 2 约 75%；叠加顺序 3 约 85% | **仅顺序 2 约 78%；叠加顺序 3 块合并约 88%** | 第 3 步在 TP=2 `inflight=8` 上把首波平均 TTFT 压低 `-28.8%`、首波最大尾延迟从 `957 ms` 压至 `582 ms`，证明 `P1` 预热合批 + `P0` 层间交错收益显著 | Xeon 6767P I/O Die 1 的 `8 KiB` 硬件 H2D 带宽悬崖（`~68–70 ms`/请求）仍需顺序 3（`8 KiB → 16 KiB+` Intel DSA 块合并）在软件层绕过，先以即将启动的 TP=8 32k 三阶段消融实测为准【实测推断】 |
+| 第 1 步工程正确性 | 95% | **98%** | 单测 + TP=2 冒烟 + TP=8 32k `b4`/`b1` 全 5 并发压测 0 报错/0 泄漏 | 仅余多轮抢占 preemption 极端边界压测未覆盖 |
+| 第 2 步工程正确性 | 90% | **96%** | 147 项单测 + TP=2 含 15 ms 中途强断 + TP=8 32k `b4`/`b1` 全 5 并发压测 0 报错/0 泄漏 | 关闭 Intel DSA 回退 CUDA `EventPool.query()` 路径仅过单测未跑真 GPU |
+| 第 3 步工程正确性 | 90% | **96%** | 156 项单测 + 4/4 C++ CPU 自测 + TP=2 含 15 ms 中途强断 + TP=8 32k `b4`/`b1` 全 5 并发满压（共 6,192 次队列 H2D + 2,016 次 `P3` D2H）0 报错、0 乱码、0 泄漏 | ① `dsa_h2d_crossover_kb > 0` 回退 CUDA 路径仅过单测；② 未来向官方上游 `main` 提 PR 时需适配 `36c4cfd` / `5ca9f1b` 的 2 个新上游提交 |
+| 终极性能目标（TP=8 32k 全并发 `1/8/16/32/48` 超过 `lmcache-perchunk-kernel`） | 仅顺序 2 约 78%；叠加顺序 3 约 88% | **已 100% 达成（顺序 2 已独立达标）** | `lmcache-layerwise-dsa-b4-step2-early-promote` 与 `lmcache-layerwise-dsa-b4-step3-priority-queue` 已在全 5 并发平均 TTFT 上全面超过 `lmcache-perchunk-kernel` 与 `kvshrink-nozip-dsa`（`step3` 并发 48 快 `-13.7%`、吞吐 `+12.1%`、P95 快 `-24.8%`） | 顺序 3（`8 KiB → 16 KiB+` 块合并）可作为额外加分项进一步拉大领先幅度【实测；实测推断】 |
 
-表 5-3 逐列说明：`评估对象` = 各阶段工程正确性或终极性能目标；`之前预估` = 第 2 步完成后的置信度；`当前更新` = 结合第 3 步 156 项单测与 TP=2 真实冒烟后的最新置信度；`上调依据（已实证消除的风险）` = 推动置信度上调的实测事实；`剩余未验证风险敞口` = 距离 100% 仍需后续 TP=8 实测或专项验证的具体项【实测；源代码；实测推断】。
+表 5-4 逐列说明：`评估对象` = 各阶段工程正确性或终极性能目标；`TP=2 后预估` = 第 3 步 TP=2 冒烟后的置信度；`当前更新` = 完成 TP=8 32k `b4` 与 `b1` 全部 6 组压测后的最新置信度；`上调依据（已实证消除的风险）` = 实测消除的风险项；`剩余未验证风险敞口` = 仍未覆盖的边界项【实测；源代码；实测推断】。
 
 ---
 

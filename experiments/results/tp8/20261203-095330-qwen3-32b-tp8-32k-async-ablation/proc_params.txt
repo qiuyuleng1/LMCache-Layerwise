@@ -1,0 +1,7 @@
+Version: 2.6
+Built for NVIDIA driver flavor: opensource
+Use persistent mapping: yes
+dbg_enabled: 0
+info_enabled: 0
+nv_get_pages_refcount: 0
+active_export_count: 0

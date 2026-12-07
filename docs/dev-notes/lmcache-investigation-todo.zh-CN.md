@@ -180,10 +180,14 @@
   3. **PCIe Switch 队列配对消融（`20261202-094850-qwen3-32b-tp8-32k-dual-l1-switch-ablation`）证明“同 Switch 2 快 / 2 慢成对顺序分配”优于“每 Switch 1 快 1 慢”**：TP=8 同步受木桶效应制约，1 快 1 慢会让快 DSA 挤占同 Switch 的短板慢 DSA（短板 H2D 拖慢至 `75–77 ms`、P95 `91–95 ms`）；2 慢同 Switch 互不挤压，短板 H2D 缩短至 `68–71 ms`（P95 `73–77 ms`）。
   4. **当前单进程最优定案已落代码并过全套单测**：`GPU ↔ Intel DSA` 同 NUMA 且按 PCIe Switch 成对顺序确定性分配（`build_numa_ordered_wq_plan`，与 `KVShrink` 一致且不随到达顺序漂移）+ 双 NUMA L1 内存池（`numa0`/`numa1`）+ `dsa_pin_affinity_threads=false`（`b4` 并发 1 达 `179.46 ms`，并发 48 较 `b4-numa` 快 `653 ms`、较 `b4-unpinned` 快 `298 ms`）。
 
-### 13. [TODO]（顺序 2）设计并实现 `LMCache-Layerwise` 高并发动态同步/异步加载（消除同步加载护航阻塞）
-- **双版本设计文档（2026-12-03 已起草待选型）**：`/home/pese/qiuyu/lmcache-upstream/layerwise-dynamic-async-load-design.zh-CN.md`（包含“版本一：仅按并发数同步/异步”与“版本二：并发数 + Layer 层维度动态异步早启”的完整架构与逐文件代码开发量对比）。
-- **问题根因**：`LMCacheMPConnector.get_num_new_matched_tokens` 在命中外部缓存时返回 `(need_to_load, True)`（走异步加载），而 `LMCacheLayerwiseMPConnector.get_num_new_matched_tokens` 写死返回 `(num_tokens, False)`（始终同步加载）【源代码】。高并发（如 `inflight=48`）下，`vLLM` 把多达 26 个全命中请求打包进同一次前向 step；`LMCacheLayerwiseMPWorkerAdapter.wait_for_layer_load` 在第 0 层前循环等待批内全部 26 个请求的第 0 层到齐，而 `lmcache server` 对单卡串行排队搬运，导致第 1 个请求陪等至第 26 个请求（约 `1.8 秒`），稳态后 48 请求平均 TTFT 恶化到 `2,719.7 ms`（对比 `lmcache-perchunk-kernel` 的 `1,315.0 ms` 和 `kvshrink-nozip-dsa` 的 `1,061.6 ms`）【实测；源代码】。
-- **待设计内容**：参考 `KVShrink` 的动态异步加载策略（`KVSHRINK_VLLM_KV_ASYNC_LOAD_LAYERS_DYNAMIC_MAP` 如 `0-3:0,4-6:8,7-:16` 及相关状态机设计），评估并设计仅改动 `LMCache-Layerwise` 插件（0 修改 `LMCache` 主干与 `vLLM`）的动态同步/异步切换方案（含：低并发保同步逐层重叠、高并发切异步加载或前 N 层早启、异步完成通知 `get_finished()`、显存块生命周期保护与异常清理、以及是否需要服务端调度配合）。
+### 13. [DONE]（顺序 2）设计并实现 `LMCache-Layerwise` 高并发动态同步/异步加载与服务端四级优先级队列（消除同步加载护航阻塞）
+- **专题设计文档**：`/home/pese/qiuyu/lmcache-upstream/layerwise-dynamic-async-load-design.zh-CN.md`。
+- **实施与实测收口（2026-12-03 至 2026-12-04）**【源代码；实测】：
+  1. **三阶段全部完成且零修改 `LMCache` 主干与 `vLLM 0.33.0`**：第 1 步（并发阈值切同步/异步等全 64 层）、第 2 步（客户端二维规则 `lmcache.layerwise.async_load_layers_dynamic_map="0-3:0,4-6:8,7-:16"` 按层早启 + 中途取消延迟放块保护）、第 3 步（服务端纯 C++ 四级优先级 `DsaPriorityQueue` `P0` 层间交错 > `P1` 逐请求 FIFO > `P2` 待提权 > `P3` 写缓存 + 非阻塞 RPC 解耦与 200 ms 丢帧兜底轮询），容器内 `156/156` 非 GPU 单测 + `4/4` C++ CPU 单测全过，同一套代码通过运行时配置开关可独立消融全部 4 档。
+  2. **TP=8 32k 实测已全面超越 `lmcache-perchunk-kernel` 与 `kvshrink-nozip-dsa`**（`20261203-095330` `b4` 与 `20261204-015833` `b1`，全程 0 报错、0 乱码、`gdrdrv_xproc` refcount=0）：
+     - `lmcache-layerwise-dsa-b4-step2-early-promote` 并发 `1/8/16/32/48` 平均 TTFT 为 **`182.24 / 440.88 / 651.07 / 1306.00 / 1952.74 ms`**（相对 `lmcache-perchunk-kernel` 分别快 `-16.1% / -23.8% / -29.4% / -8.2% / -2.1%`）；
+     - `lmcache-layerwise-dsa-b4-step3-priority-queue` 并发 `1/8/16/32/48` 平均 TTFT 为 **`183.10 / 440.44 / 739.06 / 1322.77 / 1721.56 ms`**（快 **`-15.7% / -23.9% / -19.8% / -7.0% / -13.7%`**），且在全部 5 档并发的 P95 尾延迟（快 `-17.1%` 至 `-42.7%`）、输出吞吐（并发 48 达 `578.7 tok/s`，`+12.1%`）与端到端延迟上均排第一；
+     - 同条件 `batch_layers=1` 在并发 1 略快 `3–7 ms`（`178.56–182.04 ms`），但中高并发（16/32/48）因 4 倍 ZMQ 帧与控制面开销慢于 `batch_layers=4` 约 `52–260 ms`，故 `batch_layers=4` 为 TP=8 32k 更优默认配置。
 
 ### 14. [TODO]（顺序 3）调研并实现 C++ Intel DSA 相邻连续 `8 KiB` KV block 合并为 `16 KiB / 32 KiB / 64 KiB` 描述符
 - **问题背景**：在双路 `Xeon 6767P`（`h8263-6000d` 与 `L20x8`）上，4 颗位于 I/O Die 1 的 Intel DSA（`dsa4/6/12/14`）向 I/O Die 0 的 GPU BAR1 发起 `8 KiB` 小块 H2D 时受跨 I/O Die 写通路限制，TP=8 并发下仅 `15.6–15.9 GB/s`（对比 I/O Die 0 的 `21.0–21.3 GB/s`），拖慢高并发第 1 波突发 `wave1` TTFT（详见专题报告 `xeon6767p-dsa-gpu-iodie-mismatch.zh-CN.md`）【实测】。
